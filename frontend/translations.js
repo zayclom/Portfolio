@@ -9,7 +9,7 @@ const translations = {
 
         // Hero
         heroName: 'MOAD\nELHOUSSAINI',
-        heroSubtitle: 'Web Developer / IT Technician',
+        heroSubtitle: 'Computer Science Technician',
         btnDownload: 'Download CV',
 
         // About
@@ -46,7 +46,7 @@ const translations = {
 
         // Hero
         heroName: 'MOAD\nELHOUSSAINI',
-        heroSubtitle: 'D\u00E9veloppeur Web / Technicien IT',
+        heroSubtitle: 'Technicien en Informatique',
         btnDownload: 'T\u00E9l\u00E9charger CV',
 
         // About
@@ -146,26 +146,8 @@ document.getElementById('lang-toggle').addEventListener('click', () => {
     changeLanguage(newLang);
 });
 
-// Restore saved language
+// Restore saved language on load
 const savedLang = localStorage.getItem('preferred-language');
 if (savedLang && savedLang !== 'en') {
     changeLanguage(savedLang);
 }
-
-// Language toggle functionality
-document.addEventListener('DOMContentLoaded', () => {
-    // Check for saved language preference
-    const savedLang = localStorage.getItem('preferred-language') || 'en';
-    if (savedLang === 'fr') {
-        changeLanguage('fr');
-    }
-    
-    // Toggle button event
-    const langToggle = document.getElementById('lang-toggle');
-    if (langToggle) {
-        langToggle.addEventListener('click', () => {
-            const newLang = currentLang === 'en' ? 'fr' : 'en';
-            changeLanguage(newLang);
-        });
-    }
-});

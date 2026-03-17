@@ -185,23 +185,22 @@ a:hover {
     position: fixed;
     top: 2.5rem;
     right: 2.5rem;
-    background: transparent;
-    border: 1px solid var(--color-border);
-    border-radius: 20px;
-    color: var(--color-muted);
-    font-weight: 500;
+    background: var(--color-text);
+    border: none;
+    border-radius: 50px;
+    color: var(--color-bg);
+    font-weight: 600;
     font-size: 0.8rem;
     cursor: pointer;
     transition: var(--transition);
     z-index: 1000;
-    padding: 0.4rem 1rem;
+    padding: 0.5rem 1.2rem;
     font-family: 'Inter', sans-serif;
-    letter-spacing: 1px;
+    letter-spacing: 2px;
 }
 
 .lang-toggle:hover {
-    color: var(--color-text);
-    border-color: var(--color-muted);
+    opacity: 0.7;
 }
 
 /* ============================================
@@ -240,10 +239,10 @@ a:hover {
 
 .home-layout {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 6rem;
+    grid-template-columns: 1fr 1.4fr;
+    gap: 4rem;
     align-items: center;
-    max-width: 1100px;
+    max-width: 1200px;
 }
 
 .hero-name {
@@ -292,7 +291,7 @@ a:hover {
 }
 
 .home-right {
-    max-width: 480px;
+    max-width: 620px;
 }
 
 .about-text p {
@@ -335,6 +334,10 @@ a:hover {
     padding-top: 8rem;
 }
 
+.section-works .section-heading {
+    color: #fff;
+}
+
 .works-category {
     margin-bottom: 4rem;
 }
@@ -366,14 +369,14 @@ a:hover {
 }
 
 .work-card:hover {
-    background: #111;
+    background: #141414;
 }
 
 .work-number {
     font-family: 'Josefin Sans', sans-serif;
     font-size: 0.75rem;
     font-weight: 300;
-    color: var(--color-muted);
+    color: #999;
     letter-spacing: 2px;
     margin-bottom: 1rem;
 }
@@ -382,14 +385,14 @@ a:hover {
     font-family: 'Inter', sans-serif;
     font-size: 1.05rem;
     font-weight: 500;
-    color: var(--color-text);
+    color: #fff;
     margin-bottom: 0.75rem;
     letter-spacing: 0.5px;
 }
 
 .work-card p {
     font-size: 0.85rem;
-    color: var(--color-muted);
+    color: #aaa;
     line-height: 1.7;
     margin-bottom: 1.25rem;
     font-weight: 300;
@@ -405,9 +408,9 @@ a:hover {
     font-size: 0.7rem;
     letter-spacing: 1px;
     text-transform: uppercase;
-    color: var(--color-muted);
+    color: #bbb;
     padding: 0.25rem 0.6rem;
-    border: 1px solid var(--color-border);
+    border: 1px solid #333;
 }
 
 /* ============================================
