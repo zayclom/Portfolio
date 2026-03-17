@@ -1,37 +1,21 @@
 // ============================================
-// Navigation Functionality
+// Sidebar Navigation
 // ============================================
-const navbar = document.getElementById('navbar');
 const hamburger = document.getElementById('hamburger');
-const navMenu = document.getElementById('nav-menu');
+const sidebar = document.getElementById('sidebar');
 const navLinks = document.querySelectorAll('.nav-link');
 
-// Hamburger menu toggle
 hamburger.addEventListener('click', () => {
     hamburger.classList.toggle('active');
-    navMenu.classList.toggle('active');
+    sidebar.classList.toggle('active');
 });
 
-// Close menu when clicking on a link
+// Close sidebar when clicking a nav link (mobile)
 navLinks.forEach(link => {
     link.addEventListener('click', () => {
         hamburger.classList.remove('active');
-        navMenu.classList.remove('active');
+        sidebar.classList.remove('active');
     });
-});
-
-// Navbar scroll effect
-let lastScroll = 0;
-window.addEventListener('scroll', () => {
-    const currentScroll = window.pageYOffset;
-    
-    if (currentScroll > 50) {
-        navbar.classList.add('scrolled');
-    } else {
-        navbar.classList.remove('scrolled');
-    }
-    
-    lastScroll = currentScroll;
 });
 
 // ============================================
@@ -41,17 +25,16 @@ const sections = document.querySelectorAll('section[id]');
 
 function highlightNavigation() {
     const scrollY = window.pageYOffset;
-    
+
     sections.forEach(section => {
         const sectionHeight = section.offsetHeight;
-        const sectionTop = section.offsetTop - 100;
+        const sectionTop = section.offsetTop - 150;
         const sectionId = section.getAttribute('id');
         const navLink = document.querySelector(`.nav-link[href="#${sectionId}"]`);
-        
-        if (scrollY > sectionTop && scrollY <= sectionTop + sectionHeight) {
+
+        if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
+            navLinks.forEach(l => l.classList.remove('active'));
             navLink?.classList.add('active');
-        } else {
-            navLink?.classList.remove('active');
         }
     });
 }
@@ -59,17 +42,15 @@ function highlightNavigation() {
 window.addEventListener('scroll', highlightNavigation);
 
 // ============================================
-// Smooth Scroll for Navigation Links
+// Smooth Scroll
 // ============================================
 document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     anchor.addEventListener('click', function (e) {
         e.preventDefault();
         const target = document.querySelector(this.getAttribute('href'));
-        
         if (target) {
-            const offsetTop = target.offsetTop - 70;
             window.scrollTo({
-                top: offsetTop,
+                top: target.offsetTop - 40,
                 behavior: 'smooth'
             });
         }
@@ -77,225 +58,26 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 });
 
 // ============================================
-// Intersection Observer for Animations
+// Intersection Observer for Fade-in
 // ============================================
 const observerOptions = {
     threshold: 0.1,
-    rootMargin: '0px 0px -100px 0px'
+    rootMargin: '0px 0px -50px 0px'
 };
 
 const observer = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
         if (entry.isIntersecting) {
-            entry.target.style.animation = 'fadeInUp 0.8s ease forwards';
+            entry.target.style.animation = 'fadeInUp 0.6s ease forwards';
             observer.unobserve(entry.target);
         }
     });
 }, observerOptions);
 
-// Observe all project cards, skill categories, and other animated elements
-const animatedElements = document.querySelectorAll('.project-card, .skill-category, .contact-card, .education-card, .about-text, .about-education, .hobby-card');
+const animatedElements = document.querySelectorAll('.work-card, .skill-group, .contact-item');
 animatedElements.forEach(el => {
     el.style.opacity = '0';
     observer.observe(el);
-});
-
-// ============================================
-// Special Effects for Programming Skills
-// ============================================
-const programmingSkills = document.querySelectorAll('.programming-skills .skill-item.special-effect');
-
-programmingSkills.forEach((skill, index) => {
-    // Staggered entrance animation
-    skill.style.animation = `fadeInUp 0.6s ease forwards ${index * 0.1}s`;
-    
-    // Add particle effect on hover
-    skill.addEventListener('mouseenter', function() {
-        createParticles(this);
-    });
-});
-
-function createParticles(element) {
-    const colors = ['#667eea', '#764ba2', '#f093fb'];
-    
-    for (let i = 0; i < 5; i++) {
-        const particle = document.createElement('div');
-        particle.className = 'particle';
-        particle.style.cssText = `
-            position: absolute;
-            width: 5px;
-            height: 5px;
-            background: ${colors[Math.floor(Math.random() * colors.length)]};
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 1000;
-        `;
-        
-        const rect = element.getBoundingClientRect();
-        particle.style.left = rect.left + rect.width / 2 + 'px';
-        particle.style.top = rect.top + rect.height / 2 + 'px';
-        
-        document.body.appendChild(particle);
-        
-        const angle = (Math.PI * 2 * i) / 5;
-        const velocity = 2;
-        const vx = Math.cos(angle) * velocity;
-        const vy = Math.sin(angle) * velocity;
-        
-        let posX = rect.left + rect.width / 2;
-        let posY = rect.top + rect.height / 2;
-        let opacity = 1;
-        
-        const animate = () => {
-            posX += vx;
-            posY += vy;
-            opacity -= 0.02;
-            
-            particle.style.left = posX + 'px';
-            particle.style.top = posY + 'px';
-            particle.style.opacity = opacity;
-            
-            if (opacity > 0) {
-                requestAnimationFrame(animate);
-            } else {
-                particle.remove();
-            }
-        };
-        
-        requestAnimationFrame(animate);
-    }
-}
-
-// ============================================
-// Hobby Cards Tilt Effect
-// ============================================
-const hobbyCards = document.querySelectorAll('.hobby-card');
-
-hobbyCards.forEach(card => {
-    card.addEventListener('mousemove', function(e) {
-        const rect = this.getBoundingClientRect();
-        const x = e.clientX - rect.left;
-        const y = e.clientY - rect.top;
-        
-        const centerX = rect.width / 2;
-        const centerY = rect.height / 2;
-        
-        const rotateX = (y - centerY) / 10;
-        const rotateY = (centerX - x) / 10;
-        
-        this.style.transform = `translateY(-10px) perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
-    });
-    
-    card.addEventListener('mouseleave', function() {
-        this.style.transform = 'translateY(0) perspective(1000px) rotateX(0) rotateY(0)';
-    });
-});
-
-// ============================================
-// Notification System
-// ============================================
-function showNotification(message, type = 'success') {
-    const notification = document.createElement('div');
-    notification.className = `notification notification-${type}`;
-    notification.innerHTML = `
-        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
-        <span>${message}</span>
-    `;
-    
-    // Add notification styles if not already added
-    if (!document.getElementById('notification-styles')) {
-        const style = document.createElement('style');
-        style.id = 'notification-styles';
-        style.textContent = `
-            .notification {
-                position: fixed;
-                top: 100px;
-                right: 20px;
-                background: white;
-                padding: 1rem 1.5rem;
-                border-radius: 10px;
-                box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-                display: flex;
-                align-items: center;
-                gap: 0.75rem;
-                z-index: 10000;
-                animation: slideInRight 0.3s ease;
-                min-width: 300px;
-            }
-            
-            .notification-success {
-                border-left: 4px solid #10b981;
-            }
-            
-            .notification-success i {
-                color: #10b981;
-                font-size: 1.5rem;
-            }
-            
-            .notification-error {
-                border-left: 4px solid #ef4444;
-            }
-            
-            .notification-error i {
-                color: #ef4444;
-                font-size: 1.5rem;
-            }
-            
-            @keyframes slideInRight {
-                from {
-                    transform: translateX(400px);
-                    opacity: 0;
-                }
-                to {
-                    transform: translateX(0);
-                    opacity: 1;
-                }
-            }
-            
-            @keyframes slideOutRight {
-                from {
-                    transform: translateX(0);
-                    opacity: 1;
-                }
-                to {
-                    transform: translateX(400px);
-                    opacity: 0;
-                }
-            }
-        `;
-        document.head.appendChild(style);
-    }
-    
-    document.body.appendChild(notification);
-    
-    // Remove notification after 4 seconds
-    setTimeout(() => {
-        notification.style.animation = 'slideOutRight 0.3s ease';
-        setTimeout(() => {
-            notification.remove();
-        }, 300);
-    }, 4000);
-}
-
-// ============================================
-// Typing Effect for Hero Subtitle
-// ============================================
-const heroSubtitle = document.querySelector('.hero-subtitle');
-const text = heroSubtitle.textContent;
-heroSubtitle.textContent = '';
-
-let index = 0;
-function typeWriter() {
-    if (index < text.length) {
-        heroSubtitle.textContent += text.charAt(index);
-        index++;
-        setTimeout(typeWriter, 100);
-    }
-}
-
-// Start typing effect after page load
-window.addEventListener('load', () => {
-    setTimeout(typeWriter, 500);
 });
 
 // ============================================
