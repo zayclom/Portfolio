@@ -563,17 +563,6 @@ const ASSETS = [
   }
  },
  {
-  "id": "balcony",
-  "cat": "write",
-  "name": "Balcony Bluetooth War",
-  "type": "Comedy skit script (.txt)",
-  "desc": "Comedy skit about a speaker battle between balconies.",
-  "tags": [
-   "Script",
-   "Comedy"
-  ]
- },
- {
   "id": "lyrics",
   "cat": "write",
   "name": "Song lyrics",
