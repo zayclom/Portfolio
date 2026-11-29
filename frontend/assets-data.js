@@ -355,7 +355,7 @@ const ASSETS = [
   "cat": "art",
   "name": "zayc custom font",
   "type": "Handwriting template (PNG)",
-  "desc": "My own handwriting font in progress, for reel captions and the brand kit.",
+  "desc": "My own handwriting font in progress, for video captions and titles.",
   "tags": [
    "Typography",
    "Brand"
@@ -561,16 +561,6 @@ const ASSETS = [
    "type": "video",
    "src": "media/covers-all.mp4"
   }
- },
- {
-  "id": "youtube-01",
-  "cat": "video",
-  "name": "YouTube #1: Grunge story",
-  "type": "Video script + project",
-  "desc": "First long-form video (10-20 min): playing, explaining, 2D animation and talking to camera. Chapters double as reels.",
-  "tags": [
-   "YouTube"
-  ]
  },
  {
   "id": "balcony",
