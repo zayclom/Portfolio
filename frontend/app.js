@@ -32,11 +32,12 @@ async function loadAll() {
 }
 
 /* ================= ROUTER ================= */
-const PAGES = ["work", "about", "todo", "health", "theme", "hub"];
+const PAGES = ["work", "creative", "about", "todo", "health", "theme", "hub"];
 function route() {
   let [page, sub] = (location.hash.slice(1) || "work").split("/");
   if (!PAGES.includes(page) || (page === "hub" && !Cloud.isOwner)) page = "work";
   if (page === "hub") activeCat = (S.catalog?.categories || []).some(c => c.id === sub) ? sub : "all";
+  if (page === "creative") { creativeCat = ASSET_CATEGORIES.some(c => c.id === sub) ? sub : "all"; renderCreative(); }
   document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el.id === "page-" + page));
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("active", a.dataset.page === page));
   if (page === "todo") renderTodos();
@@ -51,6 +52,7 @@ function renderPublic() {
   $("#hero-title").textContent = ABOUT.title;
   $("#hero-tagline").textContent = ABOUT.tagline;
   $("#hero-links").innerHTML = `<a class="btn primary" href="${esc(ABOUT.cv)}" download>Download CV</a>
+    <a class="btn" href="#creative">See my creative work →</a>
     <a class="btn" href="mailto:${esc(ABOUT.email)}">Email me</a>
     ${ABOUT.links.map(([l, u]) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}`;
   $("#projects").innerHTML = PROJECT_GROUPS.map(g => {
@@ -93,6 +95,58 @@ function openProject(id) {
 document.addEventListener("click", e => {
   const c = e.target.closest("[data-project]"); if (c) openProject(c.dataset.project);
 });
+
+/* ================= CREATIVE (public asset library) ================= */
+let creativeCat = "all";
+function assetCard(a) {
+  return `<button class="card" data-asset="${esc(a.id)}">
+    <div class="thumb">${a.thumb ? `<img src="${esc(a.thumb)}" alt="" loading="lazy">` : `<span class="ph">${esc(a.name[0])}</span>`}</div>
+    <div class="body"><h3>${esc(a.name)}</h3><div class="type">${esc(a.type)}</div><div class="desc">${esc(a.desc)}</div>
+      <div class="badges">${(a.tags || []).slice(0, 3).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div></div></button>`;
+}
+function renderCreative() {
+  const q = $("#c-search").value.trim().toLowerCase();
+  const list = ASSETS.filter(a => !q || [a.name, a.type, a.desc, ...(a.tags || [])].join(" ").toLowerCase().includes(q));
+  $("#c-chips").innerHTML = [["all", "Overview", list.length], ...ASSET_CATEGORIES.map(c => [c.id, c.name, list.filter(a => a.cat === c.id).length])]
+    .map(([id, name, n]) => `<button class="side-item ${creativeCat === id ? "active" : ""}" data-ccat="${id}"><span class="ico">${ICONS[id] || "•"}</span>${esc(name)}<span class="n">${n}</span></button>`).join("");
+  let html = "";
+  if (creativeCat === "all" && !q) {
+    $("#c-crumb").innerHTML = "";
+    html = ASSET_CATEGORIES.map(c => {
+      const items = list.filter(a => a.cat === c.id); if (!items.length) return "";
+      return `<section class="shelf"><div class="shelf-head"><h2 class="display">${ICONS[c.id] || ""} ${esc(c.name)}</h2><span class="muted">${items.length}</span>
+        <button class="btn small see" data-ccat="${c.id}">See all →</button></div>
+        <div class="shelf-row">${items.slice(0, SHELF_SIZE).map(assetCard).join("")}${items.length > SHELF_SIZE ? `<button class="more-card" data-ccat="${c.id}">+${items.length - SHELF_SIZE} more →</button>` : ""}</div></section>`;
+    }).join("");
+  } else {
+    const view = q ? "all" : creativeCat, cur = ASSET_CATEGORIES.find(c => c.id === view);
+    $("#c-crumb").innerHTML = `${creativeCat !== "all" ? `<button class="btn small" data-ccat="all">← Overview</button>` : ""}<span class="muted">${q ? `${list.length} results` : ""}</span>`;
+    html = ASSET_CATEGORIES.filter(c => view === "all" || c.id === view).map(c => {
+      const items = list.filter(a => a.cat === c.id); if (!items.length) return "";
+      return `<section class="cat"><h2 class="display">${ICONS[c.id] || ""} ${esc(c.name)}</h2><p class="muted">${esc(c.blurb || "")}</p><div class="grid">${items.map(assetCard).join("")}</div></section>`;
+    }).join("");
+    if (cur && !q) html = html || `<div class="empty">Nothing here yet.</div>`;
+  }
+  $("#c-sections").innerHTML = html || `<div class="empty">Nothing matches. Try another word.</div>`;
+}
+function openAsset(id) {
+  const a = ASSETS.find(x => x.id === id); if (!a) return;
+  const cat = ASSET_CATEGORIES.find(c => c.id === a.cat);
+  drawerId = null;
+  openDrawerHtml(`
+    <div class="row"><span class="muted">${esc(cat?.name || "")}</span><span style="flex:1"></span><button class="btn small" data-act="close">✕ Close</button></div>
+    <h2 class="display" style="font-size:2rem;margin-top:8px">${esc(a.name)}</h2>
+    <div class="muted">${esc(a.type)}</div>
+    ${a.thumb ? `<div class="media"><img src="${esc(a.thumb)}" alt="${esc(a.name)}"></div>` : ""}
+    <p class="lead" style="font-size:1.05rem">${esc(a.desc)}</p>
+    <div class="row">${(a.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>`);
+}
+$("#page-creative").addEventListener("click", e => {
+  const c = e.target.closest("[data-asset]"); if (c) return openAsset(c.dataset.asset);
+  const b = e.target.closest("[data-ccat]");
+  if (b) { creativeCat = b.dataset.ccat; $("#c-search").value = ""; history.replaceState(null, "", "#creative" + (creativeCat === "all" ? "" : "/" + creativeCat)); renderCreative(); scrollTo({ top: 0, behavior: "smooth" }); }
+});
+$("#c-search").addEventListener("input", renderCreative);
 
 /* ================= DRAWER ================= */
 let drawerId = null;

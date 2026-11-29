@@ -17,6 +17,7 @@
     <a class="brand" href="#work">zayc</a>
     <nav id="nav">
       <a href="#work" data-page="work">Work</a>
+      <a href="#creative" data-page="creative">Creative</a>
       <a href="#about" data-page="about">About</a>
       <a href="#todo" data-page="todo">To-do</a>
       <a href="#health" data-page="health">Health</a>
@@ -38,6 +39,23 @@
       <div class="row" style="margin-top:16px" id="hero-links"></div>
     </div>
     <div id="projects"></div>
+  </div>
+
+  <!-- ================= CREATIVE (public asset library) ================= -->
+  <div class="page" id="page-creative">
+    <div class="hero" style="padding-bottom:16px"><h1 class="display">Creative work</h1>
+      <p class="muted" style="max-width:680px">Everything I make outside of code: the game, 3D characters, drawings, frame animation, music, videos and writing. Pick a category, or scroll the rows sideways.</p></div>
+    <div class="assets-layout">
+      <aside class="sidebar" aria-label="Categories">
+        <input type="search" id="c-search" placeholder="Search my work…" aria-label="Search creative work">
+        <div class="side-label">Categories</div>
+        <div id="c-chips" class="side-list"></div>
+      </aside>
+      <div class="content">
+        <div id="c-crumb" class="crumb"></div>
+        <div id="c-sections"></div>
+      </div>
+    </div>
   </div>
 
   <!-- ================= ABOUT ================= -->
@@ -165,6 +183,7 @@
 <script src="config.js"></script>
 <script src="cloud.js"></script>
 <script src="public-data.js"></script>
+<script src="assets-data.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
