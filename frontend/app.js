@@ -139,6 +139,7 @@ async function fillSocial(id) {
       : `<div class="row"><button class="btn" data-social-act="signin">Sign in to star and comment</button><span class="muted" style="font-size:.85em">It's free: just an email link.</span></div>`}`;
 }
 document.getElementById("drawer").addEventListener("click", async e => {
+  if (e.target.closest("[data-cview-drawer]")) { viewAsVisitor = false; closeDrawer(); renderCreative(); return; }
   const b = e.target.closest("[data-social-act]"); if (!b) return;
   const box = b.closest(".social"), id = box.dataset.social, act = b.dataset.socialAct;
   if (act === "signin" || (act === "star" && !Cloud.user)) { $("#account-btn").click(); return; }
@@ -168,6 +169,9 @@ document.getElementById("drawer").addEventListener("submit", async e => {
 /* ================= CREATIVE (public asset library) ================= */
 let creativeCat = "all";
 function assetCard(a) {
+  if (a.locked) return `<button class="card locked-card" data-asset="${esc(a.id)}" aria-label="Work in progress, not public yet">
+    <div class="thumb">${a.thumb ? `<img src="${esc(a.thumb)}" alt="" loading="lazy">` : ""}<span class="lock-big">🔒</span></div>
+    <div class="body"><span class="status-pill wip" style="align-self:flex-start">In progress</span><div class="desc">Not public yet.</div></div></button>`;
   return `<button class="card" data-asset="${esc(a.id)}">
     <div class="thumb">${a.thumb ? `<img src="${esc(a.thumb)}" alt="" loading="lazy">` : `<span class="ph">${a.media?.type === "audio" ? "♪" : esc(a.name[0])}</span>`}${a.media ? `<span class="play">${a.media.type === "video" ? "▶ watch" : "♪ listen"}</span>` : ""}</div>
     <div class="body"><h3>${esc(a.name)}</h3><div class="type">${esc(a.type)}</div><div class="desc">${esc(a.desc)}</div>
@@ -198,7 +202,7 @@ function renderCreative() {
   const { cats, items: ALL } = creativeData();
   if (!cats.some(c => c.id === creativeCat)) creativeCat = "all";
   const q = $("#c-search").value.trim().toLowerCase();
-  const list = ALL.filter(a => !q || [a.name, a.type, a.desc, ...(a.tags || [])].join(" ").toLowerCase().includes(q));
+  const list = ALL.filter(a => !q || !a.locked && [a.name, a.type, a.desc, ...(a.tags || [])].join(" ").toLowerCase().includes(q));
   const ASSET_CATEGORIES = cats; // shadow: the code below works for both views
   $("#c-chips").innerHTML = [["all", "Overview", list.length], ...ASSET_CATEGORIES.map(c => [c.id, c.name, list.filter(a => a.cat === c.id).length])]
     .map(([id, name, n]) => `<button class="side-item ${creativeCat === id ? "active" : ""}" data-ccat="${id}"><span class="ico">${ICONS[id] || "•"}</span>${esc(name)}<span class="n">${n}</span></button>`).join("");
@@ -224,6 +228,15 @@ function renderCreative() {
 }
 function openAsset(id) {
   const a = ASSETS.find(x => x.id === id); if (!a) return;
+  if (a.locked) {
+    drawerId = null;
+    openDrawerHtml(`<div class="row"><span style="flex:1"></span><button class="btn small" data-act="close">✕ Close</button></div>
+      ${a.thumb ? `<div class="media locked-media"><img src="${esc(a.thumb)}" alt=""><span class="lock-big">🔒</span></div>` : ""}
+      <div class="empty" style="padding-top:8px"><span class="status-pill wip">In progress</span>
+      <p class="muted">This piece isn't public yet. Only the owner can open it.</p>
+      ${Cloud.isOwner ? `<button class="btn primary" data-cview-drawer>Show everything</button>` : ""}</div>`);
+    return;
+  }
   const cat = ASSET_CATEGORIES.find(c => c.id === a.cat);
   drawerId = null;
   openDrawerHtml(`
@@ -236,15 +249,17 @@ function openAsset(id) {
     ${a.media ? `<p class="muted" style="font-size:.85em;margin:0">Short preview clip.</p>` : ""}
     <p class="lead" style="font-size:1.05rem">${esc(a.desc)}</p>
     <div class="row" style="margin-bottom:16px">${(a.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
-    ${galleryHtml(a.gallery, g => g.thumb)}
+    ${galleryHtml(a.gallery, g => g.thumb, a.lockedThumbs)}
     ${socialHtml(a.id)}`);
   if (socialOn()) fillSocial(a.id);
 }
 /* every file inside a grouped card (e.g. all 31 animation documents), not just the cover */
-function galleryHtml(list, src) {
-  if (!list || !list.length) return "";
-  return `<div class="panel"><h3>All ${list.length} files</h3><div class="kra-gallery">${list.map(g => { const u = src(g);
-    return `<figure>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(g.name)}" loading="lazy"></a>` : `<div class="ph-box">…</div>`}<figcaption>${esc(g.name)}${g.private ? " 🔒" : ""}</figcaption></figure>`; }).join("")}</div></div>`;
+function galleryHtml(list, src, lockedThumbs = []) {
+  list = list || []; lockedThumbs = lockedThumbs || [];
+  if (!list.length && !lockedThumbs.length) return "";
+  const locks = lockedThumbs.map(t => `<figure><div class="lock-tile"><img src="${esc(t)}" alt="" loading="lazy"><span>🔒</span></div><figcaption>In progress</figcaption></figure>`).join("");
+  return `<div class="panel"><h3>All ${list.length + lockedThumbs.length} files${lockedThumbs.length ? ` <span class="muted" style="font-weight:400">(${lockedThumbs.length} in progress)</span>` : ""}</h3><div class="kra-gallery">${list.map(g => { const u = src(g);
+    return `<figure>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(g.name)}" loading="lazy"></a>` : `<div class="ph-box">…</div>`}<figcaption>${esc(g.name)}${g.private ? " 🔒" : ""}</figcaption></figure>`; }).join("")}${locks}</div></div>`;
 }
 function ownerBadges(id) {
   const n = S.hub.notes[id], imp = openImprove(id), todos = S.todos.filter(t => t.item === id && !t.done).length;

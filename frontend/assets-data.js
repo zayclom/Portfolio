@@ -1,8 +1,10 @@
 /* =====================================================================
    CREATIVE WORK: my public asset library (the Creative page).
    Generated from my private hub, without file paths or notes.
-   Portraits of friends, a collaborator's songs and the gameplay-clip library
-   are left out on purpose (other people in them).
+   Unfinished pieces appear only as nameless "In progress" cards with an
+   unreadable blurred preview (locked: true), and unfinished files inside a
+   gallery the same way (lockedThumbs). Their
+   real titles, images and details load from my database when I sign in.
    ===================================================================== */
 const ASSET_CATEGORIES = [
  {
@@ -553,6 +555,9 @@ const ASSETS = [
     "name": "logoandbackground",
     "thumb": "img/assets/g/desktop_recordings_socials_documentations_social_assets_logoandbackground_kra.jpg"
    }
+  ],
+  "lockedThumbs": [
+   "img/assets/blur/logo-1.jpg"
   ]
  },
  {
@@ -578,7 +583,19 @@ const ASSETS = [
     "name": "storywritingtips",
     "thumb": "img/assets/g/desktop_art_notes_storywritingtips_kra.jpg"
    }
+  ],
+  "lockedThumbs": [
+   "img/assets/blur/notes-art-1.jpg",
+   "img/assets/blur/notes-art-2.jpg",
+   "img/assets/blur/notes-art-3.jpg",
+   "img/assets/blur/notes-art-4.jpg"
   ]
+ },
+ {
+  "id": "locked-1",
+  "cat": "art",
+  "locked": true,
+  "thumb": "img/assets/blur/locked-1.jpg"
  },
  {
   "id": "anim-solace",
@@ -825,6 +842,18 @@ const ASSETS = [
   ]
  },
  {
+  "id": "locked-2",
+  "cat": "audio",
+  "locked": true,
+  "thumb": "img/assets/blur/locked-2.jpg"
+ },
+ {
+  "id": "locked-3",
+  "cat": "audio",
+  "locked": true,
+  "thumb": "img/assets/blur/locked-3.jpg"
+ },
+ {
   "id": "cover-nem",
   "cat": "video",
   "name": "Nothing Else Matters (cover)",
@@ -916,7 +945,46 @@ const ASSETS = [
     "name": "nutshell",
     "thumb": "img/assets/g/cover_nutshell.jpg"
    }
+  ],
+  "lockedThumbs": [
+   "img/assets/blur/covers-all-1.jpg"
   ]
+ },
+ {
+  "id": "locked-4",
+  "cat": "video",
+  "locked": true,
+  "thumb": "img/assets/blur/locked-4.jpg"
+ },
+ {
+  "id": "locked-5",
+  "cat": "video",
+  "locked": true,
+  "thumb": "img/assets/blur/locked-5.jpg"
+ },
+ {
+  "id": "locked-6",
+  "cat": "video",
+  "locked": true,
+  "thumb": "img/assets/blur/locked-6.jpg"
+ },
+ {
+  "id": "locked-7",
+  "cat": "video",
+  "locked": true,
+  "thumb": "img/assets/blur/locked-7.jpg"
+ },
+ {
+  "id": "locked-8",
+  "cat": "video",
+  "locked": true,
+  "thumb": "img/assets/blur/locked-8.jpg"
+ },
+ {
+  "id": "locked-9",
+  "cat": "video",
+  "locked": true,
+  "thumb": "img/assets/blur/locked-9.jpg"
  },
  {
   "id": "lyrics",
@@ -958,5 +1026,11 @@ const ASSETS = [
   "tags": [
    "Plan"
   ]
+ },
+ {
+  "id": "locked-10",
+  "cat": "write",
+  "locked": true,
+  "thumb": "img/assets/blur/locked-10.jpg"
  }
 ];
