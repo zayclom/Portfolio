@@ -503,16 +503,6 @@ const ASSETS = [
   ]
  },
  {
-  "id": "rock-set",
-  "cat": "audio",
-  "name": "6-song rock set",
-  "type": "Project plan (.docx)",
-  "desc": "Plan for a 6-song rock set / first album.",
-  "tags": [
-   "Plan"
-  ]
- },
- {
   "id": "cover-nem",
   "cat": "video",
   "name": "Nothing Else Matters (cover)",
