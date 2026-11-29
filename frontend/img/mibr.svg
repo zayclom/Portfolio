@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" font-family="Segoe UI, system-ui, sans-serif">
+  <rect width="800" height="600" fill="#16130f"/>
+  <text x="40" y="70" fill="#efe6d8" font-size="34" font-weight="700">Content-based image search</text>
+  <text x="40" y="105" fill="#a89a86" font-size="18">Upload one picture, get the most similar ones back</text>
+  <!-- query -->
+  <rect x="40" y="170" width="150" height="150" rx="12" fill="#2d261e" stroke="#e0643a" stroke-width="3"/>
+  <circle cx="90" cy="225" r="22" fill="#e0643a" opacity=".85"/><path d="M60 300 L105 245 L135 275 L160 250 L180 300 Z" fill="#8fc7a4"/>
+  <text x="115" y="350" fill="#a89a86" font-size="16" text-anchor="middle">query image</text>
+  <!-- arrow -->
+  <path d="M205 245 H270" stroke="#a89a86" stroke-width="3" marker-end="url(#a)"/>
+  <!-- descriptors -->
+  <rect x="280" y="160" width="220" height="70" rx="10" fill="#221d17" stroke="#3d342a"/>
+  <text x="300" y="190" fill="#efe6d8" font-size="18" font-weight="600">GLCM texture</text>
+  <text x="300" y="214" fill="#a89a86" font-size="14">contrast · energy · homogeneity…</text>
+  <rect x="280" y="250" width="220" height="70" rx="10" fill="#221d17" stroke="#3d342a"/>
+  <text x="300" y="280" fill="#efe6d8" font-size="18" font-weight="600">Vision Transformer</text>
+  <text x="300" y="304" fill="#a89a86" font-size="14">pretrained deep features</text>
+  <path d="M515 245 H580" stroke="#a89a86" stroke-width="3" marker-end="url(#a)"/>
+  <!-- distances -->
+  <rect x="590" y="160" width="170" height="160" rx="10" fill="#221d17" stroke="#3d342a"/>
+  <text x="610" y="190" fill="#efe6d8" font-size="18" font-weight="600">Distance</text>
+  <text x="610" y="220" fill="#8fc7a4" font-size="15">Euclidean</text>
+  <text x="610" y="245" fill="#8fc7a4" font-size="15">Manhattan</text>
+  <text x="610" y="270" fill="#8fc7a4" font-size="15">Chebyshev</text>
+  <text x="610" y="295" fill="#8fc7a4" font-size="15">Canberra</text>
+  <!-- results -->
+  <path d="M675 335 V385" stroke="#a89a86" stroke-width="3" marker-end="url(#a)"/>
+  <text x="40" y="420" fill="#efe6d8" font-size="18" font-weight="600">Top matches</text>
+  <g fill="#2d261e" stroke="#3d342a">
+    <rect x="40" y="440" width="120" height="110" rx="10"/><rect x="180" y="440" width="120" height="110" rx="10"/>
+    <rect x="320" y="440" width="120" height="110" rx="10"/><rect x="460" y="440" width="120" height="110" rx="10"/>
+    <rect x="600" y="440" width="120" height="110" rx="10"/>
+  </g>
+  <g fill="#8fc7a4" opacity=".8">
+    <path d="M55 535 L90 490 L115 515 L145 535 Z"/><path d="M195 535 L230 495 L255 520 L285 535 Z"/>
+    <path d="M335 535 L365 500 L395 525 L425 535 Z"/><path d="M475 535 L505 505 L535 525 L565 535 Z"/><path d="M615 535 L645 510 L675 528 L705 535 Z"/>
+  </g>
+  <g fill="#a89a86" font-size="13"><text x="50" y="462">#1  0.04</text><text x="190" y="462">#2  0.07</text><text x="330" y="462">#3  0.11</text><text x="470" y="462">#4  0.15</text><text x="610" y="462">#5  0.19</text></g>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#a89a86"/></marker></defs>
+</svg>

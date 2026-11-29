@@ -70,7 +70,7 @@ function projectCard(p) {
   return `<button class="card" data-project="${esc(p.id)}">
     <div class="thumb">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : `<span class="ph">${esc(p.name[0])}</span>`}</div>
     <div class="body"><div class="row" style="justify-content:space-between"><h3>${esc(p.name)}</h3><span class="status-pill ${p.status === "Finished" ? "" : "wip"}">${esc(p.status)}</span></div>
-      <div class="type">${esc(p.type)}</div><div class="desc">${esc(p.desc)}</div>
+      <div class="type">${esc(p.type)}${p.year ? ` · ${esc(p.year)}` : ""}</div><div class="desc">${esc(p.desc)}</div>
       <div class="badges">${(p.tags || []).slice(0, 4).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div></div></button>`;
 }
 function openProject(id) {
@@ -79,12 +79,16 @@ function openProject(id) {
   openDrawerHtml(`
     <div class="row"><span class="muted">${esc(p.group)}</span><span style="flex:1"></span><button class="btn small" data-act="close">✕ Close</button></div>
     <h2 class="display" style="font-size:2rem;margin-top:8px">${esc(p.name)}</h2>
-    <div class="row"><span class="muted">${esc(p.type)}</span><span class="status-pill ${p.status === "Finished" ? "" : "wip"}">${esc(p.status)}</span></div>
+    <div class="row"><span class="muted">${esc(p.type)}${p.year ? ` · ${esc(p.year)}` : ""}</span><span class="status-pill ${p.status === "Finished" ? "" : "wip"}">${esc(p.status)}</span></div>
     ${p.thumb ? `<div class="media"><img src="${esc(p.thumb)}" alt="${esc(p.name)}"></div>` : ""}
-    <p>${esc(p.desc)}</p>
+    <p class="lead" style="font-size:1.05rem">${esc(p.desc)}</p>
+    ${p.highlights ? `<div class="panel"><h3>What it does</h3><ul class="highlights">${p.highlights.map(h => `<li>${esc(h)}</li>`).join("")}</ul></div>` : ""}
     ${p.gallery ? `<div class="gallery">${p.gallery.map(g => `<a href="${esc(g)}" target="_blank" rel="noopener"><img src="${esc(g)}" alt="" loading="lazy"></a>`).join("")}</div>` : ""}
-    <div class="row" style="margin-bottom:16px">${(p.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
-    ${p.try ? `<a class="btn primary" href="${esc(p.try)}" data-act="close">${esc(p.tryLabel || "Try it")} →</a>` : ""}`);
+    <div class="panel"><h3>${p.stack ? "Built with" : "Tags"}</h3><div class="row">${(p.stack || p.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div></div>
+    <div class="row">
+      ${p.try ? `<a class="btn primary" href="${esc(p.try)}" data-act="close">${esc(p.tryLabel || "Try it")} →</a>` : ""}
+      ${(p.links || []).map(([l, u]) => `<a class="btn ${p.try ? "" : "primary"}" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}
+    </div>`);
 }
 document.addEventListener("click", e => {
   const c = e.target.closest("[data-project]"); if (c) openProject(c.dataset.project);

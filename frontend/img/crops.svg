@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" font-family="Segoe UI, system-ui, sans-serif">
+  <rect width="800" height="600" fill="#16130f"/>
+  <text x="40" y="70" fill="#efe6d8" font-size="34" font-weight="700">Crop monitoring on Android</text>
+  <text x="40" y="105" fill="#a89a86" font-size="18">Kotlin · Firebase · GPS · device sensors</text>
+  <!-- phone -->
+  <rect x="60" y="140" width="250" height="430" rx="30" fill="#221d17" stroke="#3d342a" stroke-width="3"/>
+  <rect x="80" y="170" width="210" height="60" rx="10" fill="#2d261e"/>
+  <text x="95" y="196" fill="#efe6d8" font-size="15" font-weight="600">Now: 22.4 °C · 61 %</text>
+  <text x="95" y="217" fill="#8fc7a4" font-size="13">live from the phone's sensors</text>
+  <g font-size="14">
+    <rect x="80" y="245" width="210" height="70" rx="10" fill="#2d261e"/>
+    <text x="95" y="272" fill="#efe6d8" font-weight="600">Tomatoes</text><text x="95" y="295" fill="#a89a86">18–27 °C · 55–75 %</text>
+    <circle cx="270" cy="280" r="8" fill="#8fc7a4"/>
+    <rect x="80" y="325" width="210" height="70" rx="10" fill="#2d261e"/>
+    <text x="95" y="352" fill="#efe6d8" font-weight="600">Lettuce</text><text x="95" y="375" fill="#a89a86">7–20 °C · 60–80 %</text>
+    <circle cx="270" cy="360" r="8" fill="#e8b64c"/>
+    <rect x="80" y="405" width="210" height="70" rx="10" fill="#2d261e"/>
+    <text x="95" y="432" fill="#efe6d8" font-weight="600">Corn</text><text x="95" y="455" fill="#a89a86">📍 address from GPS</text>
+    <circle cx="270" cy="440" r="8" fill="#8fc7a4"/>
+  </g>
+  <circle cx="265" cy="525" r="24" fill="#e0643a"/><text x="265" y="534" fill="#16130f" font-size="28" text-anchor="middle" font-weight="700">+</text>
+  <!-- features -->
+  <g font-size="17">
+    <rect x="370" y="150" width="390" height="80" rx="12" fill="#221d17" stroke="#3d342a"/>
+    <text x="395" y="183" fill="#efe6d8" font-weight="600">Live cloud sync</text>
+    <text x="395" y="210" fill="#a89a86" font-size="15">Firebase Realtime Database, MVVM + LiveData</text>
+    <rect x="370" y="250" width="390" height="80" rx="12" fill="#221d17" stroke="#3d342a"/>
+    <text x="395" y="283" fill="#efe6d8" font-weight="600">Field location</text>
+    <text x="395" y="310" fill="#a89a86" font-size="15">GPS fix + reverse geocoding to a street address</text>
+    <rect x="370" y="350" width="390" height="80" rx="12" fill="#221d17" stroke="#3d342a"/>
+    <text x="395" y="383" fill="#efe6d8" font-weight="600">Conditions check</text>
+    <text x="395" y="410" fill="#a89a86" font-size="15">Temperature + humidity vs each crop's range</text>
+    <rect x="370" y="450" width="390" height="80" rx="12" fill="#221d17" stroke="#3d342a"/>
+    <text x="395" y="483" fill="#efe6d8" font-weight="600">Validated forms, FR / EN</text>
+    <text x="395" y="510" fill="#a89a86" font-size="15">Portrait + landscape layouts</text>
+  </g>
+</svg>
