@@ -100,7 +100,7 @@ document.addEventListener("click", e => {
 let creativeCat = "all";
 function assetCard(a) {
   return `<button class="card" data-asset="${esc(a.id)}">
-    <div class="thumb">${a.thumb ? `<img src="${esc(a.thumb)}" alt="" loading="lazy">` : `<span class="ph">${esc(a.name[0])}</span>`}</div>
+    <div class="thumb">${a.thumb ? `<img src="${esc(a.thumb)}" alt="" loading="lazy">` : `<span class="ph">${a.media?.type === "audio" ? "♪" : esc(a.name[0])}</span>`}${a.media ? `<span class="play">${a.media.type === "video" ? "▶ watch" : "♪ listen"}</span>` : ""}</div>
     <div class="body"><h3>${esc(a.name)}</h3><div class="type">${esc(a.type)}</div><div class="desc">${esc(a.desc)}</div>
       <div class="badges">${(a.tags || []).slice(0, 3).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div></div></button>`;
 }
@@ -137,7 +137,10 @@ function openAsset(id) {
     <div class="row"><span class="muted">${esc(cat?.name || "")}</span><span style="flex:1"></span><button class="btn small" data-act="close">✕ Close</button></div>
     <h2 class="display" style="font-size:2rem;margin-top:8px">${esc(a.name)}</h2>
     <div class="muted">${esc(a.type)}</div>
-    ${a.thumb ? `<div class="media"><img src="${esc(a.thumb)}" alt="${esc(a.name)}"></div>` : ""}
+    ${a.media?.type === "video" ? `<div class="media"><video controls playsinline preload="metadata" ${a.thumb ? `poster="${esc(a.thumb)}"` : ""} src="${esc(a.media.src)}"></video></div>`
+      : a.thumb ? `<div class="media"><img src="${esc(a.thumb)}" alt="${esc(a.name)}"></div>` : ""}
+    ${a.media?.type === "audio" ? `<audio controls preload="none" src="${esc(a.media.src)}" style="width:100%;margin:16px 0"></audio>` : ""}
+    ${a.media ? `<p class="muted" style="font-size:.85em;margin:0">Short preview clip.</p>` : ""}
     <p class="lead" style="font-size:1.05rem">${esc(a.desc)}</p>
     <div class="row">${(a.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>`);
 }

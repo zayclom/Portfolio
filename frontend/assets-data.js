@@ -64,7 +64,11 @@ const ASSETS = [
   "tags": [
    "Before/after"
   ],
-  "thumb": "img/assets/grunge-footage-first.jpg"
+  "thumb": "img/assets/grunge-footage-first.jpg",
+  "media": {
+   "type": "video",
+   "src": "media/grunge-footage-first.mp4"
+  }
  },
  {
   "id": "grunge-footage-latest",
@@ -73,7 +77,11 @@ const ASSETS = [
   "type": "Gameplay clip (MP4)",
   "desc": "A later Grunge capture from the Unity editor, a week into development.",
   "tags": [],
-  "thumb": "img/assets/grunge-footage-latest.jpg"
+  "thumb": "img/assets/grunge-footage-latest.jpg",
+  "media": {
+   "type": "video",
+   "src": "media/grunge-footage-latest.mp4"
+  }
  },
  {
   "id": "grunge-scripts",
@@ -449,7 +457,11 @@ const ASSETS = [
   "tags": [
    "Original",
    "Guitar"
-  ]
+  ],
+  "media": {
+   "type": "audio",
+   "src": "media/thin-rope.mp3"
+  }
  },
  {
   "id": "simple-beat",
@@ -460,7 +472,11 @@ const ASSETS = [
   "tags": [
    "Original",
    "Loop"
-  ]
+  ],
+  "media": {
+   "type": "audio",
+   "src": "media/simple-beat.mp3"
+  }
  },
  {
   "id": "takes-bohemian",
@@ -471,7 +487,11 @@ const ASSETS = [
   "tags": [
    "Guitar",
    "Cover"
-  ]
+  ],
+  "media": {
+   "type": "audio",
+   "src": "media/takes-bohemian.mp3"
+  }
  },
  {
   "id": "takes-gerudo",
@@ -482,7 +502,11 @@ const ASSETS = [
   "tags": [
    "Guitar",
    "Cover"
-  ]
+  ],
+  "media": {
+   "type": "audio",
+   "src": "media/takes-gerudo.mp3"
+  }
  },
  {
   "id": "voice-memos",
@@ -513,7 +537,11 @@ const ASSETS = [
   "tags": [
    "Guitar"
   ],
-  "thumb": "img/assets/cover-nem.jpg"
+  "thumb": "img/assets/cover-nem.jpg",
+  "media": {
+   "type": "video",
+   "src": "media/cover-nem.mp4"
+  }
  },
  {
   "id": "cover-nutshell",
@@ -524,7 +552,11 @@ const ASSETS = [
   "tags": [
    "Guitar"
   ],
-  "thumb": "img/assets/cover-nutshell.jpg"
+  "thumb": "img/assets/cover-nutshell.jpg",
+  "media": {
+   "type": "video",
+   "src": "media/cover-nutshell.mp4"
+  }
  },
  {
   "id": "cover-creep",
@@ -535,7 +567,11 @@ const ASSETS = [
   "tags": [
    "Guitar"
   ],
-  "thumb": "img/assets/cover-creep.jpg"
+  "thumb": "img/assets/cover-creep.jpg",
+  "media": {
+   "type": "video",
+   "src": "media/cover-creep.mp4"
+  }
  },
  {
   "id": "cover-gerudo",
@@ -546,7 +582,11 @@ const ASSETS = [
   "tags": [
    "Guitar"
   ],
-  "thumb": "img/assets/cover-gerudo.jpg"
+  "thumb": "img/assets/cover-gerudo.jpg",
+  "media": {
+   "type": "video",
+   "src": "media/cover-gerudo.mp4"
+  }
  },
  {
   "id": "covers-all",
@@ -557,7 +597,11 @@ const ASSETS = [
   "tags": [
    "Guitar"
   ],
-  "thumb": "img/assets/covers-all.jpg"
+  "thumb": "img/assets/covers-all.jpg",
+  "media": {
+   "type": "video",
+   "src": "media/covers-all.mp4"
+  }
  },
  {
   "id": "reel-28",
