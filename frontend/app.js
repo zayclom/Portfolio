@@ -28,6 +28,7 @@ async function loadAll() {
     loadThumbs();
   }
   S.loaded = true;
+  loadStars();
   applyTheme(); renderTheme(); renderAccount(); route();
 }
 
@@ -73,7 +74,7 @@ function projectCard(p) {
     <div class="thumb">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : `<span class="ph">${esc(p.name[0])}</span>`}</div>
     <div class="body"><div class="row" style="justify-content:space-between"><h3>${esc(p.name)}</h3><span class="status-pill ${p.status === "Finished" ? "" : "wip"}">${esc(p.status)}</span></div>
       <div class="type">${esc(p.type)}${p.year ? ` · ${esc(p.year)}` : ""}</div><div class="desc">${esc(p.desc)}</div>
-      <div class="badges">${(p.tags || []).slice(0, 4).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div></div></button>`;
+      <div class="badges">${starBadge(p.id)}${(p.tags || []).slice(0, 4).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div></div></button>`;
 }
 function openProject(id) {
   const p = PROJECTS.find(x => x.id === id); if (!p) return;
@@ -90,11 +91,79 @@ function openProject(id) {
     <div class="row">
       ${p.try ? `<a class="btn primary" href="${esc(p.try)}" data-act="close">${esc(p.tryLabel || "Try it")} →</a>` : ""}
       ${(p.links || []).map(([l, u]) => `<a class="btn ${p.try ? "" : "primary"}" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}
-    </div>`);
+    </div>
+    ${socialHtml(p.id)}`);
+  if (socialOn()) fillSocial(p.id);
 }
 document.addEventListener("click", e => {
   const c = e.target.closest("[data-project]"); if (c) openProject(c.dataset.project);
 });
+
+/* ================= STARS + COMMENTS (public, stored in Supabase) =================
+   Anyone can read. Signed-in people can star and comment, and delete their own
+   comments; I (the owner) can delete any comment. Rules: supabase/social.sql */
+const SOCIAL = { counts: {}, mine: new Set() };
+const socialOn = () => !!Cloud.client;
+async function loadStars() {
+  if (!socialOn()) return;
+  const { data, error } = await Cloud.client.from("stars").select("item_id,user_id");
+  if (error) { console.warn(error); return; }
+  SOCIAL.counts = {}; SOCIAL.mine = new Set();
+  data.forEach(r => { SOCIAL.counts[r.item_id] = (SOCIAL.counts[r.item_id] || 0) + 1; if (Cloud.user && r.user_id === Cloud.user.id) SOCIAL.mine.add(r.item_id); });
+  if ($("#page-creative").classList.contains("active")) renderCreative();
+  if ($("#page-work").classList.contains("active")) renderPublic();
+}
+const starBadge = (id) => SOCIAL.counts[id] ? `<span class="badge star-count">★ ${SOCIAL.counts[id]}</span>` : "";
+const socialHtml = (id) => socialOn() ? `<div class="panel social" data-social="${esc(id)}"><p class="muted" style="margin:0">Loading comments…</p></div>` : "";
+async function fillSocial(id) {
+  const box = document.querySelector(`.social[data-social="${CSS.escape(id)}"]`); if (!box) return;
+  const { data: comments, error } = await Cloud.client.from("comments").select("id,user_id,name,body,created_at").eq("item_id", id).order("created_at");
+  if (!document.body.contains(box)) return;
+  const n = SOCIAL.counts[id] || 0, starred = SOCIAL.mine.has(id), me = Cloud.user;
+  const when = (t) => new Date(t).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+  box.innerHTML = `
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <h3 style="margin:0">Comments ${comments?.length ? `<span class="muted" style="font-weight:400">(${comments.length})</span>` : ""}</h3>
+      <button class="btn ${starred ? "primary" : ""}" data-social-act="star" aria-pressed="${starred}" title="${me ? (starred ? "Remove your star" : "Star this") : "Sign in to star"}">${starred ? "★" : "☆"} ${n ? n : ""} ${starred ? "Starred" : "Star"}</button>
+    </div>
+    ${error ? `<p class="muted">Comments couldn't load right now.</p>` : ""}
+    <ul class="comment-list">${(comments || []).map(c => `
+      <li><div class="row" style="justify-content:space-between"><b>${esc(c.name)}</b><span class="muted" style="font-size:.8em">${when(c.created_at)}
+        ${me && (c.user_id === me.id || Cloud.isOwner) ? `<button class="btn ghost small" data-social-act="del" data-cid="${esc(c.id)}">Delete</button>` : ""}</span></div>
+        <div class="comment-body">${esc(c.body)}</div></li>`).join("") || `<li class="muted">No comments yet. Be the first!</li>`}</ul>
+    ${me ? `<form class="comment-form" data-social-form>
+        <input type="text" name="name" maxlength="40" required placeholder="Your name" value="${esc(localStorage.getItem("comment-name") || "")}" aria-label="Your name">
+        <textarea name="body" maxlength="1000" required placeholder="Say something about this work…" aria-label="Comment"></textarea>
+        <div class="row" style="justify-content:space-between"><span class="muted" style="font-size:.8em">Your name and comment are public.</span><button class="btn primary">Post</button></div>
+      </form>`
+      : `<div class="row"><button class="btn" data-social-act="signin">Sign in to star and comment</button><span class="muted" style="font-size:.85em">It's free: just an email link.</span></div>`}`;
+}
+document.getElementById("drawer").addEventListener("click", async e => {
+  const b = e.target.closest("[data-social-act]"); if (!b) return;
+  const box = b.closest(".social"), id = box.dataset.social, act = b.dataset.socialAct;
+  if (act === "signin" || (act === "star" && !Cloud.user)) { $("#account-btn").click(); return; }
+  if (act === "star") {
+    b.disabled = true;
+    const q = SOCIAL.mine.has(id) ? Cloud.client.from("stars").delete().eq("item_id", id).eq("user_id", Cloud.user.id) : Cloud.client.from("stars").insert({ item_id: id });
+    const { error } = await q; if (error) toast("Couldn't save your star. Try again.");
+    await loadStars(); fillSocial(id);
+  }
+  if (act === "del" && confirm("Delete this comment?")) {
+    const { error } = await Cloud.client.from("comments").delete().eq("id", b.dataset.cid);
+    if (error) toast("Couldn't delete it."); fillSocial(id);
+  }
+});
+document.getElementById("drawer").addEventListener("submit", async e => {
+  const f = e.target.closest("[data-social-form]"); if (!f) return;
+  e.preventDefault(); e.stopPropagation();
+  const id = f.closest(".social").dataset.social, name = f.name.value.trim(), body = f.body.value.trim();
+  if (!name || !body) return;
+  localStorage.setItem("comment-name", name);
+  f.querySelector("button").disabled = true;
+  const { error } = await Cloud.client.from("comments").insert({ item_id: id, name, body });
+  if (error) { toast("Couldn't post your comment. Try again."); f.querySelector("button").disabled = false; return; }
+  toast("Comment posted"); fillSocial(id);
+}, true);
 
 /* ================= CREATIVE (public asset library) ================= */
 let creativeCat = "all";
@@ -102,11 +171,35 @@ function assetCard(a) {
   return `<button class="card" data-asset="${esc(a.id)}">
     <div class="thumb">${a.thumb ? `<img src="${esc(a.thumb)}" alt="" loading="lazy">` : `<span class="ph">${a.media?.type === "audio" ? "♪" : esc(a.name[0])}</span>`}${a.media ? `<span class="play">${a.media.type === "video" ? "▶ watch" : "♪ listen"}</span>` : ""}</div>
     <div class="body"><h3>${esc(a.name)}</h3><div class="type">${esc(a.type)}</div><div class="desc">${esc(a.desc)}</div>
-      <div class="badges">${(a.tags || []).slice(0, 3).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div></div></button>`;
+      <div class="badges">${starBadge(a.id)}${a.private ? `<span class="badge flag">🔒 private</span>` : ""}${ownerCreative() ? ownerBadges(a.id) : ""}${(a.tags || []).slice(0, 3).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div></div></button>`;
+}
+/* When I'm signed in as the owner, Creative shows my whole hub (public + private),
+   unless I flip "View as visitor". Private items get a lock badge. */
+let viewAsVisitor = false;
+const PUBLIC_IDS = new Set(ASSETS.map(a => a.id));
+const ownerCreative = () => Cloud.isOwner && S.catalog && !viewAsVisitor;
+function creativeData() {
+  if (!ownerCreative()) return { cats: ASSET_CATEGORIES, items: ASSETS };
+  const pub = Object.fromEntries(ASSETS.map(a => [a.id, a]));
+  const items = hubItems().map(i => ({ ...i, thumb: pub[i.id]?.thumb || thumbSrc(i), media: pub[i.id]?.media, private: !PUBLIC_IDS.has(i.id) }));
+  return { cats: S.catalog.categories, items };
+}
+function renderCreativeBar() {
+  const bar = $("#c-owner");
+  if (!Cloud.isOwner || !S.catalog) { bar.hidden = true; return; }
+  const all = hubItems().length, pub = hubItems().filter(i => PUBLIC_IDS.has(i.id)).length;
+  bar.hidden = false;
+  bar.innerHTML = viewAsVisitor
+    ? `<span>👀 Viewing as a visitor: <b>${pub}</b> public pieces.</span><button class="btn small" data-cview="owner">Show everything</button>`
+    : `<span>🔓 Owner view: all <b>${all}</b> items. <span class="muted">${all - pub} are private 🔒 and only you see them.</span></span><button class="btn small" data-cview="visitor">View as visitor</button>`;
 }
 function renderCreative() {
+  renderCreativeBar();
+  const { cats, items: ALL } = creativeData();
+  if (!cats.some(c => c.id === creativeCat)) creativeCat = "all";
   const q = $("#c-search").value.trim().toLowerCase();
-  const list = ASSETS.filter(a => !q || [a.name, a.type, a.desc, ...(a.tags || [])].join(" ").toLowerCase().includes(q));
+  const list = ALL.filter(a => !q || [a.name, a.type, a.desc, ...(a.tags || [])].join(" ").toLowerCase().includes(q));
+  const ASSET_CATEGORIES = cats; // shadow: the code below works for both views
   $("#c-chips").innerHTML = [["all", "Overview", list.length], ...ASSET_CATEGORIES.map(c => [c.id, c.name, list.filter(a => a.cat === c.id).length])]
     .map(([id, name, n]) => `<button class="side-item ${creativeCat === id ? "active" : ""}" data-ccat="${id}"><span class="ico">${ICONS[id] || "•"}</span>${esc(name)}<span class="n">${n}</span></button>`).join("");
   let html = "";
@@ -142,10 +235,26 @@ function openAsset(id) {
     ${a.media?.type === "audio" ? `<audio controls preload="none" src="${esc(a.media.src)}" style="width:100%;margin:16px 0"></audio>` : ""}
     ${a.media ? `<p class="muted" style="font-size:.85em;margin:0">Short preview clip.</p>` : ""}
     <p class="lead" style="font-size:1.05rem">${esc(a.desc)}</p>
-    <div class="row">${(a.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>`);
+    <div class="row" style="margin-bottom:16px">${(a.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+    ${galleryHtml(a.gallery, g => g.thumb)}
+    ${socialHtml(a.id)}`);
+  if (socialOn()) fillSocial(a.id);
+}
+/* every file inside a grouped card (e.g. all 31 animation documents), not just the cover */
+function galleryHtml(list, src) {
+  if (!list || !list.length) return "";
+  return `<div class="panel"><h3>All ${list.length} files</h3><div class="kra-gallery">${list.map(g => { const u = src(g);
+    return `<figure>${u ? `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="${esc(g.name)}" loading="lazy"></a>` : `<div class="ph-box">…</div>`}<figcaption>${esc(g.name)}${g.private ? " 🔒" : ""}</figcaption></figure>`; }).join("")}</div></div>`;
+}
+function ownerBadges(id) {
+  const n = S.hub.notes[id], imp = openImprove(id), todos = S.todos.filter(t => t.item === id && !t.done).length;
+  return [n?.rating ? `<span class="badge note">${"★".repeat(n.rating)}</span>` : "", n?.notes || n?.opinion ? `<span class="badge note">✎ notes</span>` : "",
+    imp ? `<span class="badge note">${imp} to improve</span>` : "", todos ? `<span class="badge">${todos} to-do</span>` : ""].join("");
 }
 $("#page-creative").addEventListener("click", e => {
-  const c = e.target.closest("[data-asset]"); if (c) return openAsset(c.dataset.asset);
+  const v = e.target.closest("[data-cview]"); if (v) { viewAsVisitor = v.dataset.cview === "visitor"; renderCreative(); return; }
+  const c = e.target.closest("[data-asset]");
+  if (c) return ownerCreative() ? openHubItem(c.dataset.asset) : openAsset(c.dataset.asset);
   const b = e.target.closest("[data-ccat]");
   if (b) { creativeCat = b.dataset.ccat; $("#c-search").value = ""; history.replaceState(null, "", "#creative" + (creativeCat === "all" ? "" : "/" + creativeCat)); renderCreative(); scrollTo({ top: 0, behavior: "smooth" }); }
 });
@@ -161,6 +270,8 @@ function closeDrawer() {
   $("#drawer").classList.remove("open"); $("#scrim").classList.remove("open");
   $("#drawer").querySelectorAll("video,audio").forEach(m => m.pause());
   const wasHub = !!drawerId; drawerId = null; if (wasHub) renderHub();
+  if ($("#page-creative").classList.contains("active")) renderCreative();
+  if ($("#page-work").classList.contains("active")) renderPublic();
 }
 $("#scrim").addEventListener("click", closeDrawer);
 addEventListener("keydown", e => { if (e.key === "Escape" && $("#drawer").classList.contains("open")) closeDrawer(); });
@@ -346,13 +457,14 @@ const ICONS = { all: "▦", game: "🎮", "3d": "🧊", art: "🎨", anim: "🎞
 const SHELF_SIZE = 6;
 
 async function loadThumbs() {
-  const paths = [...new Set(hubItems().map(i => i.thumb).filter(Boolean))];
+  const paths = [...new Set(hubItems().flatMap(i => [i.thumb, ...(i.gallery || []).map(g => g.thumb)]).filter(Boolean))];
   if (!paths.length || !Cloud.client) return;
   const full = paths.map(p => Cloud.user.id + "/" + p);
   const { data, error } = await Cloud.client.storage.from("hub").createSignedUrls(full, 60 * 60 * 6);
   if (error) { console.warn(error); return; }
   data.forEach((d, k) => { if (d.signedUrl) S.thumbUrls[paths[k]] = d.signedUrl; });
   if ($("#page-hub").classList.contains("active")) renderHub();
+  if ($("#page-creative").classList.contains("active")) renderCreative();
 }
 function renderHub() {
   if (!Cloud.isOwner) return;
@@ -434,6 +546,7 @@ function renderHubDrawer() {
     ${src ? `<div class="media"><img src="${esc(src)}" alt="Preview of ${esc(i.name)}"></div>` : ""}
     <p>${esc(i.desc)}</p>
     <div class="row" style="margin-bottom:16px">${(i.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+    ${galleryHtml(i.gallery, g => S.thumbUrls[g.thumb])}
     <div class="panel"><h3>${isWeb(i.path) ? "Link" : "File location (on my PC)"}</h3>
       <div class="pathbox"><span class="mono">${esc(winPath(i.path))}</span><button class="btn small" data-act="copy">Copy</button>
         ${isWeb(i.path) ? `<a class="btn small" href="${esc(i.path)}" target="_blank" rel="noopener">Open</a>` : ""}</div>
@@ -448,7 +561,9 @@ function renderHubDrawer() {
       <form class="row" id="imp-form" style="flex-wrap:nowrap"><input type="text" id="imp-text" placeholder="Add something to improve…"><button class="btn primary">Add</button></form></div>
     <div class="panel"><h3>Linked to-dos</h3>
       <ul class="list">${linked.map(t => rowHtml(t, "todo")).join("") || `<li class="muted">No to-dos linked to this yet.</li>`}</ul>
-      <form class="row" id="drawer-todo-form" style="flex-wrap:nowrap"><input type="text" id="drawer-todo-text" placeholder="Add a to-do for this project…"><button class="btn">Add to-do</button></form></div>`;
+      <form class="row" id="drawer-todo-form" style="flex-wrap:nowrap"><input type="text" id="drawer-todo-text" placeholder="Add a to-do for this project…"><button class="btn">Add to-do</button></form></div>
+    ${PUBLIC_IDS.has(i.id) || PROJECTS.some(p => p.id === i.id) ? socialHtml(i.id) : ""}`;
+  if (socialOn() && (PUBLIC_IDS.has(i.id) || PROJECTS.some(p => p.id === i.id))) fillSocial(i.id);
 }
 function flashSaved() { const s = $("#saved"); if (!s) return; s.classList.add("show"); clearTimeout(flashSaved.t); flashSaved.t = setTimeout(() => s.classList.remove("show"), 900); }
 const drawer = $("#drawer");

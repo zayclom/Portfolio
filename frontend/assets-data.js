@@ -158,7 +158,41 @@ const ASSETS = [
   "tags": [
    "Docs"
   ],
-  "thumb": "img/assets/grunge-docs.jpg"
+  "thumb": "img/assets/grunge-docs.jpg",
+  "gallery": [
+   {
+    "name": "agent",
+    "thumb": "img/assets/g/grunge_assets_docs_agent_png.jpg"
+   },
+   {
+    "name": "game doc characters",
+    "thumb": "img/assets/g/grunge_assets_docs_game_doc_characters_png.jpg"
+   },
+   {
+    "name": "meel",
+    "thumb": "img/assets/g/grunge_assets_docs_meel_png.jpg"
+   },
+   {
+    "name": "mo personnality",
+    "thumb": "img/assets/g/grunge_assets_docs_mo_personnality_png.jpg"
+   },
+   {
+    "name": "the governor",
+    "thumb": "img/assets/g/grunge_assets_docs_the_governor_png.jpg"
+   },
+   {
+    "name": "van horne",
+    "thumb": "img/assets/g/grunge_assets_docs_van_horne_png.jpg"
+   },
+   {
+    "name": "weopons ideas",
+    "thumb": "img/assets/g/grunge_assets_docs_weopons_ideas_kra.jpg"
+   },
+   {
+    "name": "weopons ideas updated",
+    "thumb": "img/assets/g/grunge_assets_docs_weopons_ideas_updated_png.jpg"
+   }
+  ]
  },
  {
   "id": "mo-v2",
@@ -314,7 +348,73 @@ const ASSETS = [
   "tags": [
    "Sketches"
   ],
-  "thumb": "img/assets/mo-sketches.jpg"
+  "thumb": "img/assets/mo-sketches.jpg",
+  "gallery": [
+   {
+    "name": "all views",
+    "thumb": "img/assets/g/desktop_art_characters_all_views_kra.jpg"
+   },
+   {
+    "name": "meel",
+    "thumb": "img/assets/g/desktop_art_characters_meel_kra.jpg"
+   },
+   {
+    "name": "mo2",
+    "thumb": "img/assets/g/desktop_art_characters_mo2_kra.jpg"
+   },
+   {
+    "name": "mo 3",
+    "thumb": "img/assets/g/desktop_art_characters_mo_3_kra.jpg"
+   },
+   {
+    "name": "mo del 001",
+    "thumb": "img/assets/g/desktop_art_characters_mo_del_001_kra.jpg"
+   },
+   {
+    "name": "mo del 002",
+    "thumb": "img/assets/g/desktop_art_characters_mo_del_002_kra.jpg"
+   },
+   {
+    "name": "mo del",
+    "thumb": "img/assets/g/desktop_art_characters_mo_del_kra.jpg"
+   },
+   {
+    "name": "mo",
+    "thumb": "img/assets/g/desktop_art_characters_mo_kra.jpg"
+   },
+   {
+    "name": "mo personnality",
+    "thumb": "img/assets/g/desktop_art_characters_mo_personnality_kra.jpg"
+   },
+   {
+    "name": "mo",
+    "thumb": "img/assets/g/desktop_art_characters_mo_png.jpg"
+   },
+   {
+    "name": "mo skating",
+    "thumb": "img/assets/g/desktop_art_characters_mo_skating_kra.jpg"
+   },
+   {
+    "name": "mo story",
+    "thumb": "img/assets/g/desktop_art_characters_mo_story_kra.jpg"
+   },
+   {
+    "name": "moback 001",
+    "thumb": "img/assets/g/desktop_art_characters_moback_001_kra.jpg"
+   },
+   {
+    "name": "moback",
+    "thumb": "img/assets/g/desktop_art_characters_moback_kra.jpg"
+   },
+   {
+    "name": "moside",
+    "thumb": "img/assets/g/desktop_art_characters_moside_kra.jpg"
+   },
+   {
+    "name": "the governor",
+    "thumb": "img/assets/g/desktop_art_characters_the_governor_kra.jpg"
+   }
+  ]
  },
  {
   "id": "graffiti",
@@ -325,7 +425,25 @@ const ASSETS = [
   "tags": [
    "Lettering"
   ],
-  "thumb": "img/assets/graffiti.jpg"
+  "thumb": "img/assets/graffiti.jpg",
+  "gallery": [
+   {
+    "name": "coccyy",
+    "thumb": "img/assets/g/desktop_art_graffiti_coccyy_kra.jpg"
+   },
+   {
+    "name": "coccyyy",
+    "thumb": "img/assets/g/desktop_art_graffiti_coccyyy_kra.jpg"
+   },
+   {
+    "name": "tag",
+    "thumb": "img/assets/g/desktop_art_graffiti_tag_kra.jpg"
+   },
+   {
+    "name": "zayc",
+    "thumb": "img/assets/g/desktop_art_graffiti_zayc_kra.jpg"
+   }
+  ]
  },
  {
   "id": "scenery",
@@ -337,7 +455,45 @@ const ASSETS = [
    "Environment",
    "Perspective"
   ],
-  "thumb": "img/assets/scenery.jpg"
+  "thumb": "img/assets/scenery.jpg",
+  "gallery": [
+   {
+    "name": "cool perspective",
+    "thumb": "img/assets/g/desktop_art_scenery_cool_perspective_kra.jpg"
+   },
+   {
+    "name": "cool perspective toilet",
+    "thumb": "img/assets/g/desktop_art_scenery_cool_perspective_toilet_kra.jpg"
+   },
+   {
+    "name": "coolest scenery i made",
+    "thumb": "img/assets/g/desktop_art_scenery_coolest_scenery_i_made_kra.jpg"
+   },
+   {
+    "name": "idk",
+    "thumb": "img/assets/g/desktop_art_scenery_idk_kra.jpg"
+   },
+   {
+    "name": "really cool nature sunset drawing",
+    "thumb": "img/assets/g/desktop_art_scenery_really_cool_nature_sunset_drawing_kra.jpg"
+   },
+   {
+    "name": "really cool nature sunset drawing",
+    "thumb": "img/assets/g/desktop_art_scenery_really_cool_nature_sunset_drawing_png.jpg"
+   },
+   {
+    "name": "somethikk",
+    "thumb": "img/assets/g/desktop_art_scenery_somethikk_kra.jpg"
+   },
+   {
+    "name": "something nice",
+    "thumb": "img/assets/g/desktop_art_scenery_something_nice_kra.jpg"
+   },
+   {
+    "name": "van horne",
+    "thumb": "img/assets/g/desktop_art_scenery_van_horne_kra.jpg"
+   }
+  ]
  },
  {
   "id": "fanart",
@@ -348,7 +504,17 @@ const ASSETS = [
   "tags": [
    "Fan art"
   ],
-  "thumb": "img/assets/fanart.jpg"
+  "thumb": "img/assets/fanart.jpg",
+  "gallery": [
+   {
+    "name": "finished zelda rt",
+    "thumb": "img/assets/g/desktop_art_fan_art_finished_zelda_rt_png.jpg"
+   },
+   {
+    "name": "kirbyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "thumb": "img/assets/g/desktop_art_fan_art_kirbyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy_png.jpg"
+   }
+  ]
  },
  {
   "id": "font",
@@ -360,7 +526,17 @@ const ASSETS = [
    "Typography",
    "Brand"
   ],
-  "thumb": "img/assets/font.jpg"
+  "thumb": "img/assets/font.jpg",
+  "gallery": [
+   {
+    "name": "numbers",
+    "thumb": "img/assets/g/desktop_writings_my_custom_font_numbers_png.jpg"
+   },
+   {
+    "name": "zayctemplate",
+    "thumb": "img/assets/g/desktop_writings_my_custom_font_zayctemplate_png.jpg"
+   }
+  ]
  },
  {
   "id": "logo",
@@ -371,7 +547,13 @@ const ASSETS = [
   "tags": [
    "Brand"
   ],
-  "thumb": "img/assets/logo.jpg"
+  "thumb": "img/assets/logo.jpg",
+  "gallery": [
+   {
+    "name": "logoandbackground",
+    "thumb": "img/assets/g/desktop_recordings_socials_documentations_social_assets_logoandbackground_kra.jpg"
+   }
+  ]
  },
  {
   "id": "notes-art",
@@ -382,7 +564,21 @@ const ASSETS = [
   "tags": [
    "Notes"
   ],
-  "thumb": "img/assets/notes-art.jpg"
+  "thumb": "img/assets/notes-art.jpg",
+  "gallery": [
+   {
+    "name": "flowstate",
+    "thumb": "img/assets/g/desktop_art_notes_flowstate_kra.jpg"
+   },
+   {
+    "name": "project documentation",
+    "thumb": "img/assets/g/desktop_art_notes_project_documentation_kra.jpg"
+   },
+   {
+    "name": "storywritingtips",
+    "thumb": "img/assets/g/desktop_art_notes_storywritingtips_kra.jpg"
+   }
+  ]
  },
  {
   "id": "anim-solace",
@@ -446,7 +642,133 @@ const ASSETS = [
   "tags": [
    "Practice"
   ],
-  "thumb": "img/assets/anim-practice.jpg"
+  "thumb": "img/assets/anim-practice.jpg",
+  "gallery": [
+   {
+    "name": "370",
+    "thumb": "img/assets/g/desktop_art_animations_370_kra.jpg"
+   },
+   {
+    "name": "animation bad",
+    "thumb": "img/assets/g/desktop_art_animations_animation_bad_kra.jpg"
+   },
+   {
+    "name": "animation curves first time",
+    "thumb": "img/assets/g/desktop_art_animations_animation_curves_first_time_kra.jpg"
+   },
+   {
+    "name": "animation",
+    "thumb": "img/assets/g/desktop_art_animations_animation_kra.jpg"
+   },
+   {
+    "name": "another stupid explosion",
+    "thumb": "img/assets/g/desktop_art_animations_another_stupid_explosion_kra.jpg"
+   },
+   {
+    "name": "ball bouncy",
+    "thumb": "img/assets/g/desktop_art_animations_ball_bouncy_kra.jpg"
+   },
+   {
+    "name": "ball haha",
+    "thumb": "img/assets/g/desktop_art_animations_ball_haha_kra.jpg"
+   },
+   {
+    "name": "ball thrown",
+    "thumb": "img/assets/g/desktop_art_animations_ball_thrown_kra.jpg"
+   },
+   {
+    "name": "bruh",
+    "thumb": "img/assets/g/desktop_art_animations_bruh_kra.jpg"
+   },
+   {
+    "name": "cool2",
+    "thumb": "img/assets/g/desktop_art_animations_cool2_kra.jpg"
+   },
+   {
+    "name": "cool",
+    "thumb": "img/assets/g/desktop_art_animations_cool_kra.jpg"
+   },
+   {
+    "name": "goooo",
+    "thumb": "img/assets/g/desktop_art_animations_goooo_kra.jpg"
+   },
+   {
+    "name": "heart",
+    "thumb": "img/assets/g/desktop_art_animations_heart_kra.jpg"
+   },
+   {
+    "name": "hey",
+    "thumb": "img/assets/g/desktop_art_animations_hey_kra.jpg"
+   },
+   {
+    "name": "improvements",
+    "thumb": "img/assets/g/desktop_art_animations_improvements_kra.jpg"
+   },
+   {
+    "name": "kickflip",
+    "thumb": "img/assets/g/desktop_art_animations_kickflip_kra.jpg"
+   },
+   {
+    "name": "lmaaooo",
+    "thumb": "img/assets/g/desktop_art_animations_lmaaooo_kra.jpg"
+   },
+   {
+    "name": "me talking",
+    "thumb": "img/assets/g/desktop_art_animations_me_talking_kra.jpg"
+   },
+   {
+    "name": "ollie",
+    "thumb": "img/assets/g/desktop_art_animations_ollie_kra.jpg"
+   },
+   {
+    "name": "omlette haha",
+    "thumb": "img/assets/g/desktop_art_animations_omlette_haha_kra.jpg"
+   },
+   {
+    "name": "random animations",
+    "thumb": "img/assets/g/desktop_art_animations_random_animations_kra.jpg"
+   },
+   {
+    "name": "random interaction",
+    "thumb": "img/assets/g/desktop_art_animations_random_interaction_kra.jpg"
+   },
+   {
+    "name": "random",
+    "thumb": "img/assets/g/desktop_art_animations_random_kra.jpg"
+   },
+   {
+    "name": "really cool stuff",
+    "thumb": "img/assets/g/desktop_art_animations_really_cool_stuff_kra.jpg"
+   },
+   {
+    "name": "really really cool moad",
+    "thumb": "img/assets/g/desktop_art_animations_really_really_cool_moad_kra.jpg"
+   },
+   {
+    "name": "skating",
+    "thumb": "img/assets/g/desktop_art_animations_skating_kra.jpg"
+   },
+   {
+    "name": "solace diet",
+    "thumb": "img/assets/g/desktop_art_animations_solace_diet_kra.jpg"
+   },
+   {
+    "name": "something stupid",
+    "thumb": "img/assets/g/desktop_art_animations_something_stupid_kra.jpg"
+   },
+   {
+    "name": "song intro",
+    "thumb": "img/assets/g/desktop_art_animations_song_intro_kra.jpg"
+   },
+   {
+    "name": "tete",
+    "thumb": "img/assets/g/desktop_art_animations_tete_kra.jpg"
+   },
+   {
+    "name": "walk drift",
+    "thumb": "img/assets/g/desktop_art_animations_walk_drift_kra.jpg"
+   }
+  ]
  },
  {
   "id": "thin-rope",
@@ -560,7 +882,41 @@ const ASSETS = [
   "media": {
    "type": "video",
    "src": "media/covers-all.mp4"
-  }
+  },
+  "gallery": [
+   {
+    "name": "Timeline 1",
+    "thumb": "img/assets/g/cover_Timeline_1.jpg"
+   },
+   {
+    "name": "gerudo2",
+    "thumb": "img/assets/g/cover_a777777777_gerudo2.jpg"
+   },
+   {
+    "name": "awesome",
+    "thumb": "img/assets/g/cover_awesome.jpg"
+   },
+   {
+    "name": "gfiutar praxtice",
+    "thumb": "img/assets/g/cover_gfiutar_praxtice.jpg"
+   },
+   {
+    "name": "manowar",
+    "thumb": "img/assets/g/cover_manowar.jpg"
+   },
+   {
+    "name": "nice one moad",
+    "thumb": "img/assets/g/cover_nice_one_moad.jpg"
+   },
+   {
+    "name": "nothing else matters",
+    "thumb": "img/assets/g/cover_nothing_else_matters.jpg"
+   },
+   {
+    "name": "nutshell",
+    "thumb": "img/assets/g/cover_nutshell.jpg"
+   }
+  ]
  },
  {
   "id": "lyrics",

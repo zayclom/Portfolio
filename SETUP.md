@@ -17,6 +17,7 @@ About 15 minutes.
 1. In the left sidebar click **SQL Editor**, then **+ New query**.
 2. Open `supabase/schema.sql` from this repo, copy **everything**, paste it in.
 3. Click **Run**. It should say "Success. No rows returned".
+4. Do the same with `supabase/social.sql` (public stars and comments).
 
 ## 3. Tell Supabase where the site lives
 1. Left sidebar: **Authentication** → **URL Configuration**.
