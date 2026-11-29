@@ -533,21 +533,6 @@ const ASSETS = [
   }
  },
  {
-  "id": "cover-creep",
-  "cat": "video",
-  "name": "Creep (cover)",
-  "type": "Guitar cover video (MOV)",
-  "desc": "Stone Temple Pilots cover.",
-  "tags": [
-   "Guitar"
-  ],
-  "thumb": "img/assets/cover-creep.jpg",
-  "media": {
-   "type": "video",
-   "src": "media/cover-creep.mp4"
-  }
- },
- {
   "id": "cover-gerudo",
   "cat": "video",
   "name": "Gerudo Valley (cover)",
