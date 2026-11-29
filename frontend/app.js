@@ -1,0 +1,510 @@
+/* =====================================================================
+   Portfolio app: public pages (Work, About), tools for everyone (To-do,
+   Health, Theme) and my private hub (only after I sign in).
+   Saving goes through Cloud (cloud.js): your account, or this browser.
+   ===================================================================== */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const isWeb = (p) => /^https?:/i.test(p || "");
+const winPath = (p) => isWeb(p) ? p : String(p || "").replace(/\//g, "\\");
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.t); toast.t = setTimeout(() => t.style.display = "none", 2200); }
+
+/* ---------- state (filled from Cloud on load / sign-in) ---------- */
+const S = { todos: [], theme: {}, catalog: null, hub: { notes: {}, custom: [] }, thumbUrls: {}, loaded: false };
+const saveTodos = () => Cloud.set("todos", S.todos);
+const saveTheme = () => Cloud.set("theme", S.theme);
+const saveHub = () => Cloud.set("hub-notes", S.hub);
+
+async function loadAll() {
+  S.loaded = false;
+  S.todos = await Cloud.get("todos", []) || [];
+  S.theme = await Cloud.get("theme", {}) || {};
+  S.catalog = null; S.hub = { notes: {}, custom: [] }; S.thumbUrls = {};
+  if (Cloud.isOwner) {
+    S.catalog = await Cloud.get("hub-catalog", null);
+    S.hub = await Cloud.get("hub-notes", null) || { notes: {}, custom: [] };
+    S.hub.notes ||= {}; S.hub.custom ||= [];
+    loadThumbs();
+  }
+  S.loaded = true;
+  applyTheme(); renderTheme(); renderAccount(); route();
+}
+
+/* ================= ROUTER ================= */
+const PAGES = ["work", "about", "todo", "health", "theme", "hub"];
+function route() {
+  let [page, sub] = (location.hash.slice(1) || "work").split("/");
+  if (!PAGES.includes(page) || (page === "hub" && !Cloud.isOwner)) page = "work";
+  if (page === "hub") activeCat = (S.catalog?.categories || []).some(c => c.id === sub) ? sub : "all";
+  document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el.id === "page-" + page));
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("active", a.dataset.page === page));
+  if (page === "todo") renderTodos();
+  if (page === "hub") renderHub();
+  if (page === "health") loadHealthFrame();
+}
+addEventListener("hashchange", route);
+
+/* ================= WORK + ABOUT (public) ================= */
+function renderPublic() {
+  $("#hero-name").textContent = ABOUT.name;
+  $("#hero-title").textContent = ABOUT.title;
+  $("#hero-tagline").textContent = ABOUT.tagline;
+  $("#hero-links").innerHTML = `<a class="btn primary" href="${esc(ABOUT.cv)}" download>Download CV</a>
+    <a class="btn" href="mailto:${esc(ABOUT.email)}">Email me</a>
+    ${ABOUT.links.map(([l, u]) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}`;
+  $("#projects").innerHTML = PROJECT_GROUPS.map(g => {
+    const list = PROJECTS.filter(p => p.group === g);
+    return `<section class="cat"><h2 class="display">${esc(g)}</h2><div class="grid" style="margin-top:12px">${list.map(projectCard).join("")}</div></section>`;
+  }).join("");
+  $("#about-bio").innerHTML = ABOUT.bio.map(p => `<p style="margin-top:0">${esc(p)}</p>`).join("");
+  $("#about-facts").innerHTML = [["Location", ABOUT.location], ["Education", ABOUT.education], ["Languages", ABOUT.languages], ["Interests", ABOUT.interests]]
+    .map(([k, v]) => `<div style="margin-bottom:12px"><div class="muted" style="font-size:.8em;text-transform:uppercase;letter-spacing:1px">${k}</div><div>${esc(v)}</div></div>`).join("")
+    + `<a class="btn primary" href="${esc(ABOUT.cv)}" download>Download CV</a>`;
+  $("#about-skills").innerHTML = Object.entries(ABOUT.skills).map(([k, v]) =>
+    `<div class="panel" style="margin:0"><h3>${esc(k)}</h3><div class="tags">${v.map(s => `<span class="tag">${esc(s)}</span>`).join("")}</div></div>`).join("");
+  $("#about-contact").innerHTML = `<p style="margin-top:0">For work or collaborations, email me at <a href="mailto:${esc(ABOUT.email)}">${esc(ABOUT.email)}</a>.</p>
+    <div class="row">${ABOUT.links.map(([l, u]) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}</div>`;
+}
+function projectCard(p) {
+  return `<button class="card" data-project="${esc(p.id)}">
+    <div class="thumb">${p.thumb ? `<img src="${esc(p.thumb)}" alt="" loading="lazy">` : `<span class="ph">${esc(p.name[0])}</span>`}</div>
+    <div class="body"><div class="row" style="justify-content:space-between"><h3>${esc(p.name)}</h3><span class="status-pill ${p.status === "Finished" ? "" : "wip"}">${esc(p.status)}</span></div>
+      <div class="type">${esc(p.type)}</div><div class="desc">${esc(p.desc)}</div>
+      <div class="badges">${(p.tags || []).slice(0, 4).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div></div></button>`;
+}
+function openProject(id) {
+  const p = PROJECTS.find(x => x.id === id); if (!p) return;
+  drawerId = null;
+  openDrawerHtml(`
+    <div class="row"><span class="muted">${esc(p.group)}</span><span style="flex:1"></span><button class="btn small" data-act="close">✕ Close</button></div>
+    <h2 class="display" style="font-size:2rem;margin-top:8px">${esc(p.name)}</h2>
+    <div class="row"><span class="muted">${esc(p.type)}</span><span class="status-pill ${p.status === "Finished" ? "" : "wip"}">${esc(p.status)}</span></div>
+    ${p.thumb ? `<div class="media"><img src="${esc(p.thumb)}" alt="${esc(p.name)}"></div>` : ""}
+    <p>${esc(p.desc)}</p>
+    ${p.gallery ? `<div class="gallery">${p.gallery.map(g => `<a href="${esc(g)}" target="_blank" rel="noopener"><img src="${esc(g)}" alt="" loading="lazy"></a>`).join("")}</div>` : ""}
+    <div class="row" style="margin-bottom:16px">${(p.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+    ${p.try ? `<a class="btn primary" href="${esc(p.try)}" data-act="close">${esc(p.tryLabel || "Try it")} →</a>` : ""}`);
+}
+document.addEventListener("click", e => {
+  const c = e.target.closest("[data-project]"); if (c) openProject(c.dataset.project);
+});
+
+/* ================= DRAWER ================= */
+let drawerId = null;
+function openDrawerHtml(html) {
+  $("#drawer-inner").innerHTML = html;
+  $("#drawer").classList.add("open"); $("#scrim").classList.add("open"); $("#drawer").scrollTop = 0;
+}
+function closeDrawer() {
+  $("#drawer").classList.remove("open"); $("#scrim").classList.remove("open");
+  $("#drawer").querySelectorAll("video,audio").forEach(m => m.pause());
+  const wasHub = !!drawerId; drawerId = null; if (wasHub) renderHub();
+}
+$("#scrim").addEventListener("click", closeDrawer);
+addEventListener("keydown", e => { if (e.key === "Escape" && $("#drawer").classList.contains("open")) closeDrawer(); });
+
+/* ================= ACCOUNT ================= */
+function renderAccount() {
+  const u = Cloud.user;
+  $("#account-label").textContent = u ? (Cloud.isOwner ? "Me" : (u.email || "Account").split("@")[0]) : "Guest";
+  $("#save-dot").className = "dot" + (u ? " cloud" : "");
+  $("#nav-hub").hidden = !Cloud.isOwner;
+}
+Cloud.onStatus(s => { const d = $("#save-dot"); d.className = "dot " + (s === "saving" ? "saving" : s === "error" ? "error" : Cloud.user ? "cloud" : ""); if (s === "error") toast("A change didn't save. Check your connection."); });
+$("#account-btn").addEventListener("click", () => {
+  const u = Cloud.user, b = $("#account-body");
+  if (!Cloud.configured) {
+    b.innerHTML = `<h2 class="display" style="margin-bottom:12px">Saved in this browser</h2>
+      <p class="muted">Your to-dos, health log and theme are saved in this browser on this device. Accounts aren't switched on for this site yet.</p>`;
+  } else if (!u) {
+    b.innerHTML = `<h2 class="display" style="margin-bottom:12px">Sign in</h2>
+      <p class="muted" style="margin-top:0">Right now you're a guest: your to-dos and health log are saved in this browser only. Sign in to keep them in your account and use them on any device. What you saved as a guest moves into your account.</p>
+      <form id="signin-form"><label class="field"><span>Email</span><input type="email" id="signin-email" required autocomplete="email" placeholder="you@example.com"></label>
+      <button class="btn primary">Email me a sign-in link</button> <span class="muted" id="signin-status"></span></form>
+      <p class="muted" style="font-size:.8em">No password. We email you a link; click it and you're in. Your email is only used to sign you in.</p>`;
+  } else {
+    b.innerHTML = `<h2 class="display" style="margin-bottom:12px">${Cloud.isOwner ? "Signed in as the owner" : "Signed in"}</h2>
+      <p>${esc(u.email || "")}</p><p class="muted">Your data is saved in your account. Only you can read it.</p>
+      ${!(window.SITE_CONFIG || {}).ownerId ? `<div class="notice"><b>Site owner setup:</b> your user id is<br><span class="mono" id="my-id">${esc(u.id)}</span> <button class="btn small" id="copy-id">Copy</button><br>Paste it into <span class="mono">config.js</span> (ownerId) and into step 2 of <span class="mono">supabase/schema.sql</span>.</div>` : ""}
+      <div class="row" style="margin-top:16px"><button class="btn" id="signout">Sign out</button></div>`;
+  }
+  $("#account-dialog").showModal();
+});
+$("#account-dialog").addEventListener("submit", async e => {
+  if (e.target.id !== "signin-form") return;
+  e.preventDefault();
+  const st = $("#signin-status"); st.textContent = "Sending…";
+  try { await Cloud.signIn($("#signin-email").value.trim()); st.textContent = "Check your inbox for the link."; }
+  catch (err) { st.textContent = err.message || "Couldn't send the link. Try again in a minute."; }
+});
+$("#account-dialog").addEventListener("click", async e => {
+  if (e.target.id === "signout") { await Cloud.signOut(); $("#account-dialog").close(); toast("Signed out"); }
+  if (e.target.id === "copy-id") navigator.clipboard.writeText(Cloud.user.id).then(() => toast("User id copied"));
+});
+async function moveGuest() { if (Cloud.user) { const n = await Cloud.moveGuestData(); if (n) toast("Your guest data moved into your account"); } }
+Cloud.onAuth(async () => {
+  await moveGuest();
+  await loadAll();
+  const f = $("#health-frame"); if (f.src) f.contentWindow?.location.reload();
+});
+
+/* ================= TODOS (everyone) ================= */
+let todoFilter = "open";
+const openSubs = new Set();
+const ownerMode = () => Cloud.isOwner && S.catalog;
+function groupOf(t) { return ownerMode() ? (t.item || "") : (t.list || ""); }
+function groupName(g) { return ownerMode() ? (hubItem(g)?.name || "") : g; }
+function groupOptions(blank) {
+  if (ownerMode()) {
+    return `<option value="">${blank}</option>` + S.catalog.categories.map(c => {
+      const opts = hubItems().filter(i => i.cat === c.id).map(i => `<option value="${esc(i.id)}">${esc(i.name)}</option>`).join("");
+      return opts ? `<optgroup label="${esc(c.name)}">${opts}</optgroup>` : "";
+    }).join("");
+  }
+  const lists = [...new Set(S.todos.map(t => t.list).filter(Boolean))].sort();
+  return `<option value="">${blank}</option>` + lists.map(l => `<option value="${esc(l)}">${esc(l)}</option>`).join("");
+}
+function renderTodos() {
+  const owner = ownerMode();
+  $("#todo-group-label").textContent = owner ? "Project (optional)" : "List (optional)";
+  $("#todo-item").hidden = !owner; $("#todo-list-name").hidden = owner;
+  const keepItem = $("#todo-item").value, keepF = $("#todo-proj-filter").value;
+  $("#todo-item").innerHTML = groupOptions("No project"); $("#todo-item").value = keepItem;
+  $("#todo-proj-filter").innerHTML = groupOptions(owner ? "All projects" : "All lists"); $("#todo-proj-filter").value = keepF;
+  $("#todo-lists").innerHTML = [...new Set(S.todos.map(t => t.list).filter(Boolean))].map(l => `<option value="${esc(l)}">`).join("");
+  const counts = { open: S.todos.filter(t => !t.done).length, done: S.todos.filter(t => t.done).length, all: S.todos.length };
+  $("#todo-filters").innerHTML = [["open", "Open"], ["done", "Done"], ["all", "All"]]
+    .map(([k, l]) => `<button class="chip ${todoFilter === k ? "active" : ""}" data-f="${k}">${l}<span class="n">${counts[k]}</span></button>`).join("");
+  const order = { high: 0, med: 1, low: 2, "": 3 };
+  const f = $("#todo-proj-filter").value;
+  const list = S.todos
+    .filter(t => todoFilter === "all" || (todoFilter === "done" ? t.done : !t.done))
+    .filter(t => !f || groupOf(t) === f)
+    .sort((a, b) => (a.done - b.done) || (order[a.prio || ""] - order[b.prio || ""]) || ((a.due || "9999") < (b.due || "9999") ? -1 : (a.due || "9999") > (b.due || "9999") ? 1 : 0) || b.created - a.created);
+  $("#todo-list").innerHTML = list.map(t => rowHtml(t, "todo")).join("") ||
+    `<li class="muted" style="justify-content:center;padding:24px">${S.todos.length ? "Nothing here." : "No tasks yet. Add your first one above."}</li>`;
+}
+function rowHtml(x, kind) {
+  let meta = "";
+  if (kind === "todo") {
+    const g = groupOf(x);
+    meta = [x.prio ? `<span class="prio ${x.prio}">${{ high: "High", med: "Medium", low: "Low" }[x.prio]}</span>` : "",
+      x.due ? `<span class="meta">due ${esc(x.due)}</span>` : "",
+      g && !drawerId ? (ownerMode() ? `<a class="meta" href="#hub" data-open-item="${esc(g)}">${esc(groupName(g))}</a>` : `<span class="meta">${esc(g)}</span>`) : ""].join(" ");
+  }
+  const subs = kind === "todo" ? (x.subs ||= []) : null;
+  const subDone = subs ? subs.filter(s => s.done).length : 0;
+  const open = subs && openSubs.has(x.id);
+  return `<li class="${x.done ? "done" : ""}" data-kind="${kind}" data-id="${esc(x.id)}" ${kind === "sub" ? `data-parent="${esc(x.parent)}"` : ""}>
+    <input type="checkbox" ${x.done ? "checked" : ""} data-act="toggle" aria-label="Done">
+    <span class="txt">${esc(x.text)} ${meta}</span>
+    ${subs ? `<button class="btn small subs-btn ${subs.length && subDone === subs.length ? "all-done" : ""}" data-act="subs" aria-expanded="${open}">${open ? "▾" : "▸"} ${subs.length ? `${subDone}/${subs.length}` : "+ sub-tasks"}</button>` : ""}
+    <button class="btn ghost small" data-act="edit">Edit</button>
+    <button class="btn ghost small" data-act="del" aria-label="Delete">✕</button>
+    ${open ? `<div class="subs">
+      ${subs.length ? `<div class="sub-bar"><i style="width:${Math.round(subDone / subs.length * 100)}%"></i></div>` : ""}
+      <ul class="list">${subs.map(s => rowHtml({ ...s, parent: x.id }, "sub")).join("")}</ul>
+      <form class="row sub-form" data-parent="${esc(x.id)}" style="flex-wrap:nowrap"><input type="text" placeholder="Add a sub-task…" aria-label="New sub-task"><button class="btn small">Add</button></form>
+    </div>` : ""}</li>`;
+}
+function rowList(li) {
+  const k = li.dataset.kind;
+  if (k === "imp") return noteOf(drawerId).improve;
+  if (k === "sub") return S.todos.find(t => t.id === li.dataset.parent)?.subs || [];
+  return S.todos;
+}
+function saveFor(li) { li.dataset.kind === "imp" ? saveHub() : saveTodos(); }
+function handleRowAction(e, act, rerender) {
+  const li = e.target.closest("li[data-id]"); if (!li) return;
+  const list = rowList(li); const x = list.find(r => r.id === li.dataset.id); if (!x) return;
+  if (act === "subs") { openSubs.has(x.id) ? openSubs.delete(x.id) : openSubs.add(x.id); rerender(); return; }
+  if (act === "toggle") {
+    x.done = e.target.checked;
+    if (li.dataset.kind === "sub" && x.done && list.every(s => s.done)) { const p = S.todos.find(t => t.id === li.dataset.parent); if (p) p.done = true; }
+    saveFor(li); rerender();
+  }
+  if (act === "del") { if (confirm(`Delete "${x.text}"?`)) { list.splice(list.indexOf(x), 1); saveFor(li); rerender(); } }
+  if (act === "edit") {
+    const span = li.querySelector(".txt");
+    span.outerHTML = `<input type="text" class="edit-input" value="${esc(x.text)}" aria-label="Edit text">`;
+    const inp = li.querySelector(".edit-input"); inp.focus(); inp.select();
+    const btn = e.target.closest("button"); btn.textContent = "Save"; btn.dataset.act = "save-edit";
+    const commit = () => { const v = inp.value.trim(); if (v) { x.text = v; saveFor(li); } rerender(); };
+    inp.addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); commit(); } if (ev.key === "Escape") { ev.stopPropagation(); rerender(); } });
+    btn.onclick = (ev) => { ev.stopPropagation(); commit(); };
+  }
+}
+function addSub(e, rerender) {
+  const f = e.target.closest(".sub-form"); if (!f) return false;
+  e.preventDefault();
+  const inp = f.querySelector("input"); const v = inp.value.trim();
+  const t = S.todos.find(t => t.id === f.dataset.parent); if (!v || !t) return true;
+  (t.subs ||= []).push({ id: uid(), text: v, done: false }); t.done = false; saveTodos(); rerender();
+  document.querySelector(`.sub-form[data-parent="${t.id}"] input`)?.focus();
+  return true;
+}
+$("#todo-form").addEventListener("submit", e => {
+  e.preventDefault();
+  const text = $("#todo-text").value.trim(); if (!text) return;
+  const t = { id: uid(), text, done: false, prio: $("#todo-prio").value, due: $("#todo-due").value, created: Date.now(), subs: [] };
+  if (ownerMode()) t.item = $("#todo-item").value; else t.list = $("#todo-list-name").value.trim();
+  S.todos.unshift(t); saveTodos();
+  $("#todo-text").value = ""; $("#todo-due").value = ""; renderTodos(); $("#todo-text").focus();
+});
+$("#todo-filters").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) { todoFilter = b.dataset.f; renderTodos(); } });
+$("#todo-proj-filter").addEventListener("change", renderTodos);
+$("#todo-clear").addEventListener("click", () => {
+  const n = S.todos.filter(t => t.done).length; if (!n) return toast("No done tasks");
+  if (confirm(`Delete ${n} done task${n > 1 ? "s" : ""}?`)) { S.todos = S.todos.filter(t => !t.done); saveTodos(); renderTodos(); }
+});
+$("#todo-list").addEventListener("submit", e => addSub(e, renderTodos));
+$("#todo-list").addEventListener("click", e => {
+  const open = e.target.closest("[data-open-item]"); if (open) { e.preventDefault(); location.hash = "hub"; openHubItem(open.dataset.openItem); return; }
+  const act = e.target.closest("[data-act]")?.dataset.act; if (act) handleRowAction(e, act, renderTodos);
+});
+
+/* ================= HEALTH (iframe) ================= */
+function loadHealthFrame() {
+  const f = $("#health-frame"); if (!f.src) f.src = "health/";
+}
+setInterval(() => { // keep the iframe as tall as the tracker
+  const f = $("#health-frame"); if (!f.src || !$("#page-health").classList.contains("active")) return;
+  try { const h = f.contentDocument.documentElement.scrollHeight; if (h && Math.abs(f.offsetHeight - h) > 4) f.style.height = h + "px"; } catch (e) {}
+}, 500);
+
+/* ================= MY HUB (owner only) ================= */
+let activeCat = "all";
+const hubItems = () => [...(S.catalog?.items || []), ...S.hub.custom];
+const hubItem = (id) => hubItems().find(i => i.id === id);
+const noteOf = (id) => (S.hub.notes[id] ||= { notes: "", opinion: "", rating: 0, improve: [] });
+const hasNotes = (id) => { const n = S.hub.notes[id]; return !!n && (n.notes || n.opinion || n.rating || n.improve?.length); };
+const openImprove = (id) => (S.hub.notes[id]?.improve || []).filter(x => !x.done).length;
+const thumbSrc = (i) => i.thumb ? S.thumbUrls[i.thumb] : null;
+const ICONS = { all: "▦", game: "🎮", "3d": "🧊", art: "🎨", anim: "🎞", audio: "🎸", video: "📹", web: "💻", write: "✍" };
+const SHELF_SIZE = 6;
+
+async function loadThumbs() {
+  const paths = [...new Set(hubItems().map(i => i.thumb).filter(Boolean))];
+  if (!paths.length || !Cloud.client) return;
+  const full = paths.map(p => Cloud.user.id + "/" + p);
+  const { data, error } = await Cloud.client.storage.from("hub").createSignedUrls(full, 60 * 60 * 6);
+  if (error) { console.warn(error); return; }
+  data.forEach((d, k) => { if (d.signedUrl) S.thumbUrls[paths[k]] = d.signedUrl; });
+  if ($("#page-hub").classList.contains("active")) renderHub();
+}
+function renderHub() {
+  if (!Cloud.isOwner) return;
+  const empty = !S.catalog;
+  $("#hub-empty").hidden = !empty; $("#hub-main").hidden = empty;
+  if (empty) return;
+  const cats = S.catalog.categories;
+  const items = hubItems();
+  const q = $("#search").value.trim().toLowerCase();
+  const nf = $("#filter-notes").value;
+  const match = (i) => {
+    if (q && ![i.name, i.type, i.desc, (i.path || "").split("/").pop(), ...(i.tags || [])].join(" ").toLowerCase().includes(q)) return false;
+    if (nf === "notes" && !hasNotes(i.id)) return false;
+    if (nf === "improve" && !openImprove(i.id)) return false;
+    if (nf === "none" && hasNotes(i.id)) return false;
+    return true;
+  };
+  const filtered = items.filter(match);
+  $("#chips").innerHTML = [["all", "Overview", filtered.length], ...cats.map(c => [c.id, c.name, filtered.filter(i => i.cat === c.id).length])]
+    .map(([id, name, n]) => `<button class="side-item ${activeCat === id ? "active" : ""}" data-cat="${id}"><span class="ico">${ICONS[id] || "•"}</span>${esc(name)}<span class="n">${n}</span></button>`).join("");
+  const filtering = q || nf;
+  let html = "";
+  if (activeCat === "all" && !filtering) {
+    $("#crumb").innerHTML = `<span class="muted">Pick a category on the left, or scroll the shelves. Each row scrolls sideways.</span>`;
+    html = cats.map(c => {
+      const list = filtered.filter(i => i.cat === c.id); if (!list.length) return "";
+      return `<section class="shelf"><div class="shelf-head"><h2 class="display">${ICONS[c.id] || ""} ${esc(c.name)}</h2><span class="muted">${list.length} items</span>
+        <button class="btn small see" data-cat="${c.id}">See all →</button></div>
+        <div class="shelf-row">${list.slice(0, SHELF_SIZE).map(hubCard).join("")}${list.length > SHELF_SIZE ? `<button class="more-card" data-cat="${c.id}">+${list.length - SHELF_SIZE} more →</button>` : ""}</div></section>`;
+    }).join("");
+  } else {
+    const view = q ? "all" : activeCat;
+    const cur = cats.find(c => c.id === view);
+    $("#crumb").innerHTML = `${activeCat !== "all" ? `<button class="btn small" data-cat="all">← Overview</button>` : ""}
+      <span class="muted">${filtering ? `${filtered.filter(i => view === "all" || i.cat === view).length} results${cur ? " in " + esc(cur.name) : ""}` : ""}</span>`;
+    html = cats.filter(c => view === "all" || c.id === view).map(c => {
+      const list = filtered.filter(i => i.cat === c.id); if (!list.length) return "";
+      return `<section class="cat"><h2 class="display">${ICONS[c.id] || ""} ${esc(c.name)}</h2><p class="muted">${esc(c.blurb || "")}</p><div class="grid">${list.map(hubCard).join("")}</div></section>`;
+    }).join("");
+  }
+  $("#sections").innerHTML = html || `<div class="empty">Nothing matches. Try another search.</div>`;
+}
+function hubCard(i) {
+  const n = S.hub.notes[i.id], imp = openImprove(i.id), src = thumbSrc(i);
+  const todos = S.todos.filter(t => t.item === i.id && !t.done).length;
+  return `<button class="card" data-open="${esc(i.id)}">
+    <div class="thumb">${src ? `<img src="${esc(src)}" alt="" loading="lazy">` : `<span class="ph">${esc(i.name[0])}</span>`}</div>
+    <div class="body"><h3>${esc(i.name)}</h3><div class="type">${esc(i.type)}</div><div class="desc">${esc(i.desc)}</div>
+      <div class="badges">
+        ${i.flag ? `<span class="badge flag">⚠ ${esc(i.flag.split(":")[0])}</span>` : ""}
+        ${n?.rating ? `<span class="badge note">${"★".repeat(n.rating)}</span>` : ""}
+        ${n?.notes || n?.opinion ? `<span class="badge note">✎ notes</span>` : ""}
+        ${imp ? `<span class="badge note">${imp} to improve</span>` : ""}
+        ${todos ? `<span class="badge">${todos} to-do</span>` : ""}
+        ${(i.tags || []).slice(0, 2).map(t => `<span class="tag">${esc(t)}</span>`).join("")}
+      </div></div></button>`;
+}
+function setCat(id) { activeCat = id; $("#search").value = ""; history.replaceState(null, "", "#hub" + (id === "all" ? "" : "/" + id)); renderHub(); scrollTo({ top: 0, behavior: "smooth" }); }
+$("#page-hub").addEventListener("click", e => {
+  const c = e.target.closest("[data-open]"); if (c) return openHubItem(c.dataset.open);
+  const b = e.target.closest("[data-cat]"); if (b) setCat(b.dataset.cat);
+});
+$("#search").addEventListener("input", renderHub);
+$("#filter-notes").addEventListener("change", renderHub);
+
+function openHubItem(id) { drawerId = id; renderHubDrawer(); $("#drawer").classList.add("open"); $("#scrim").classList.add("open"); $("#drawer").scrollTop = 0; }
+function renderHubDrawer() {
+  const i = hubItem(drawerId); if (!i) return closeDrawer();
+  const n = noteOf(i.id), cat = S.catalog.categories.find(c => c.id === i.cat);
+  const linked = S.todos.filter(t => t.item === i.id);
+  const custom = S.hub.custom.some(c => c.id === i.id), src = thumbSrc(i);
+  $("#drawer-inner").innerHTML = `
+    <div class="row"><span class="muted">${esc(cat?.name || "")}</span><span style="flex:1"></span>
+      ${custom ? `<button class="btn small" data-act="edit-item">Edit</button><button class="btn small" data-act="del-item">Delete</button>` : ""}
+      <button class="btn small" data-act="close">✕ Close</button></div>
+    <h2 class="display" style="font-size:2rem;margin-top:8px">${esc(i.name)}</h2>
+    <div class="muted">${esc(i.type)}</div>
+    ${i.flag ? `<div class="flagline">⚠ ${esc(i.flag)}</div>` : ""}
+    ${src ? `<div class="media"><img src="${esc(src)}" alt="Preview of ${esc(i.name)}"></div>` : ""}
+    <p>${esc(i.desc)}</p>
+    <div class="row" style="margin-bottom:16px">${(i.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+    <div class="panel"><h3>${isWeb(i.path) ? "Link" : "File location (on my PC)"}</h3>
+      <div class="pathbox"><span class="mono">${esc(winPath(i.path))}</span><button class="btn small" data-act="copy">Copy</button>
+        ${isWeb(i.path) ? `<a class="btn small" href="${esc(i.path)}" target="_blank" rel="noopener">Open</a>` : ""}</div>
+      ${(i.links || []).length ? `<div class="row" style="margin-top:12px">${i.links.map(([l, u]) => `<a class="btn small" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}</div>` : ""}</div>
+    <div class="panel">
+      <div class="row" style="margin-bottom:12px"><h3 style="margin:0">My notes</h3><span style="flex:1"></span><span class="saved" id="saved">Saved</span></div>
+      <label class="field"><span>Rating</span><div class="stars">${[1, 2, 3, 4, 5].map(s => `<button type="button" data-star="${s}" class="${s <= n.rating ? "on" : ""}" aria-label="${s} stars">★</button>`).join("")}</div></label>
+      <label class="field"><span>Notes</span><textarea data-note="notes" placeholder="What is it, how I made it, settings to remember…">${esc(n.notes)}</textarea></label>
+      <label class="field" style="margin:0"><span>My opinion</span><textarea data-note="opinion" placeholder="What I think of it…">${esc(n.opinion)}</textarea></label></div>
+    <div class="panel"><h3>Things to improve <span class="muted" style="font-weight:400">(${n.improve.filter(x => !x.done).length} open)</span></h3>
+      <ul class="list">${n.improve.map(x => rowHtml(x, "imp")).join("") || `<li class="muted">Nothing yet.</li>`}</ul>
+      <form class="row" id="imp-form" style="flex-wrap:nowrap"><input type="text" id="imp-text" placeholder="Add something to improve…"><button class="btn primary">Add</button></form></div>
+    <div class="panel"><h3>Linked to-dos</h3>
+      <ul class="list">${linked.map(t => rowHtml(t, "todo")).join("") || `<li class="muted">No to-dos linked to this yet.</li>`}</ul>
+      <form class="row" id="drawer-todo-form" style="flex-wrap:nowrap"><input type="text" id="drawer-todo-text" placeholder="Add a to-do for this project…"><button class="btn">Add to-do</button></form></div>`;
+}
+function flashSaved() { const s = $("#saved"); if (!s) return; s.classList.add("show"); clearTimeout(flashSaved.t); flashSaved.t = setTimeout(() => s.classList.remove("show"), 900); }
+const drawer = $("#drawer");
+drawer.addEventListener("input", e => { const f = e.target.dataset.note; if (!f || !drawerId) return; noteOf(drawerId)[f] = e.target.value; saveHub(); flashSaved(); });
+drawer.addEventListener("submit", e => {
+  e.preventDefault();
+  if (addSub(e, renderHubDrawer)) return;
+  if (e.target.id === "imp-form") { const v = $("#imp-text").value.trim(); if (!v) return; noteOf(drawerId).improve.push({ id: uid(), text: v, done: false }); saveHub(); renderHubDrawer(); $("#imp-text").focus(); }
+  else if (e.target.id === "drawer-todo-form") { const v = $("#drawer-todo-text").value.trim(); if (!v) return; S.todos.unshift({ id: uid(), text: v, done: false, item: drawerId, prio: "", due: "", created: Date.now(), subs: [] }); saveTodos(); renderHubDrawer(); toast("Added to your To-do page"); }
+});
+drawer.addEventListener("click", e => {
+  const star = e.target.closest("[data-star]");
+  if (star && drawerId) { const n = noteOf(drawerId); const v = +star.dataset.star; n.rating = n.rating === v ? 0 : v; saveHub(); renderHubDrawer(); return; }
+  const act = e.target.closest("[data-act]")?.dataset.act; if (!act) return;
+  if (act === "close") return closeDrawer();
+  if (!drawerId) return;
+  if (act === "copy") { navigator.clipboard.writeText(winPath(hubItem(drawerId).path)).then(() => toast("Copied")); return; }
+  if (act === "edit-item") return openAddDialog(hubItem(drawerId));
+  if (act === "del-item") { if (confirm("Delete this item? Its notes are deleted too.")) { S.hub.custom = S.hub.custom.filter(c => c.id !== drawerId); delete S.hub.notes[drawerId]; saveHub(); closeDrawer(); } return; }
+  handleRowAction(e, act, renderHubDrawer);
+});
+
+let editing = null;
+function openAddDialog(item) {
+  editing = item || null; const f = $("#add-form");
+  $("#add-cat").innerHTML = S.catalog.categories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("");
+  $("#add-title").textContent = item ? "Edit item" : "Add item";
+  f.name.value = item?.name || ""; f.cat.value = item?.cat || (activeCat !== "all" ? activeCat : S.catalog.categories[0].id);
+  f.type.value = item?.type || ""; f.path.value = item ? winPath(item.path) : ""; f.desc.value = item?.desc || "";
+  $("#add-dialog").showModal();
+}
+$("#btn-add").addEventListener("click", () => openAddDialog());
+$("#add-dialog").addEventListener("close", () => {
+  if ($("#add-dialog").returnValue !== "ok") return;
+  const f = $("#add-form");
+  const data = { name: f.name.value.trim(), cat: f.cat.value, type: f.type.value.trim() || "Item", path: f.path.value.trim().replace(/\\/g, "/").replace(/^"|"$/g, ""), desc: f.desc.value.trim(), tags: ["Added by me"] };
+  if (!data.name) return;
+  if (editing) Object.assign(S.hub.custom.find(c => c.id === editing.id), data); else S.hub.custom.push({ id: "custom-" + uid(), ...data });
+  saveHub(); renderHub(); if (drawerId) renderHubDrawer(); toast(editing ? "Item updated" : "Item added");
+});
+
+/* ---- one-time import of my local hub (file stays on my PC, data goes to my private rows) ---- */
+$("#btn-reimport").addEventListener("click", () => { $("#hub-empty").hidden = false; $("#hub-empty").scrollIntoView({ behavior: "smooth" }); });
+$("#imp-go").addEventListener("click", async () => {
+  const st = $("#imp-status"), main = $("#imp-main").files[0], bak = $("#imp-backup").files[0];
+  if (!main) { st.textContent = "Pick hub-import.json first."; return; }
+  try {
+    const d = JSON.parse(await main.text());
+    if (!d.categories || !d.items) throw new Error("That isn't hub-import.json.");
+    const b = bak ? JSON.parse(await bak.text()) : null;
+    st.textContent = "Uploading preview images…";
+    const thumbs = Object.entries(d.thumbs || {});
+    let done = 0;
+    for (const [name, b64] of thumbs) {
+      const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+      const { error } = await Cloud.client.storage.from("hub").upload(`${Cloud.user.id}/${name}`, new Blob([bytes], { type: "image/jpeg" }), { upsert: true });
+      if (error) throw new Error("Image upload failed: " + error.message + " (did you run step 2 of schema.sql?)");
+      st.textContent = `Uploading preview images… ${++done}/${thumbs.length}`;
+    }
+    st.textContent = "Saving your hub…";
+    S.catalog = { categories: d.categories, items: d.items };
+    Cloud.set("hub-catalog", S.catalog);
+    S.hub = { notes: { ...(S.hub.notes || {}), ...(b?.notes || {}) }, custom: [...(S.hub.custom || []), ...(b?.custom || []).filter(c => !S.hub.custom.some(x => x.id === c.id))] };
+    saveHub();
+    // to-dos: keep what's here, add the backup's (or the starter list) without duplicates
+    const incoming = (b?.todos?.length ? b.todos : d.todos || []);
+    const have = new Set(S.todos.map(t => t.id));
+    incoming.forEach(t => { if (!have.has(t.id)) S.todos.push({ subs: [], ...t }); });
+    saveTodos();
+    if (b?.theme && Object.keys(b.theme).length) { S.theme = b.theme; saveTheme(); applyTheme(); renderTheme(); }
+    if (d.pantry) Cloud.set("pantry", d.pantry);
+    await Cloud.flushAll();
+    st.textContent = "Done!"; toast("Hub imported");
+    await loadThumbs(); renderHub();
+  } catch (err) { st.textContent = err.message || "Import failed."; }
+});
+
+/* ================= THEME (everyone) ================= */
+const COLOR_TOKENS = [
+  ["--color-bg", "Page background"], ["--color-surface", "Cards & panels"], ["--color-surface-2", "Inputs & hover"], ["--color-border", "Borders"],
+  ["--color-text", "Main text"], ["--color-text-muted", "Secondary text"], ["--color-accent", "Accent (buttons)"], ["--color-accent-text", "Text on accent"],
+  ["--color-accent-2", "Second accent"], ["--color-warning", "Warnings / stars"],
+];
+const FONTS = {
+  "--font-display": ["Headings", [["Permanent Marker", '"Permanent Marker", "Segoe Print", cursive'], ["Bebas Neue", '"Bebas Neue", sans-serif'], ["Special Elite (typewriter)", '"Special Elite", monospace'], ["Caveat (handwritten)", '"Caveat", cursive'], ["Fraunces (serif)", '"Fraunces", serif'], ["Space Grotesk", '"Space Grotesk", sans-serif'], ["Inter", '"Inter", sans-serif']]],
+  "--font-body": ["Body text", [["Space Grotesk", '"Space Grotesk", "Segoe UI", system-ui, sans-serif'], ["Inter", '"Inter", "Segoe UI", sans-serif'], ["Rubik", '"Rubik", sans-serif'], ["IBM Plex Mono", '"IBM Plex Mono", monospace'], ["Fraunces (serif)", '"Fraunces", serif'], ["System", 'system-ui, "Segoe UI", sans-serif']]],
+  "--font-mono": ["File paths", [["IBM Plex Mono", '"IBM Plex Mono", Consolas, monospace'], ["Consolas", "Consolas, monospace"], ["Special Elite", '"Special Elite", monospace']]],
+};
+const SIZES = [
+  ["--radius-card", "Card corners", 0, 28, "px"], ["--radius-button", "Button corners", 0, 24, "px"], ["--radius-pill", "Tag corners", 0, 999, "px"],
+  ["--space-unit", "Spacing unit", 4, 14, "px"], ["--card-min-width", "Card width", 170, 380, "px"], ["--font-size-base", "Text size", 12, 20, "px"], ["--border-width", "Border thickness", 0, 4, "px"],
+];
+const PRESETS = {
+  "Grunge zine (default)": {},
+  "Clean light": { "--color-bg": "#f6f4ef", "--color-surface": "#ffffff", "--color-surface-2": "#efece5", "--color-border": "#dcd6ca", "--color-text": "#1c1a17", "--color-text-muted": "#6c665c", "--color-accent": "#d1492a", "--color-accent-text": "#ffffff", "--color-accent-2": "#2f8a5b", "--color-warning": "#b07a10", "--font-display": '"Fraunces", serif', "--font-body": '"Inter", "Segoe UI", sans-serif' },
+  "VHS night": { "--color-bg": "#0d0f1a", "--color-surface": "#161a2b", "--color-surface-2": "#1f2440", "--color-border": "#2c3358", "--color-text": "#e8ecff", "--color-text-muted": "#8f97c4", "--color-accent": "#ff3d81", "--color-accent-text": "#0d0f1a", "--color-accent-2": "#34e0d1", "--color-warning": "#ffd23f", "--font-display": '"Bebas Neue", sans-serif' },
+  "Sketchbook": { "--color-bg": "#efe7d6", "--color-surface": "#f8f2e4", "--color-surface-2": "#e9dfc9", "--color-border": "#c9bb9c", "--color-text": "#2a2520", "--color-text-muted": "#75695a", "--color-accent": "#3b5bdb", "--color-accent-text": "#ffffff", "--color-accent-2": "#2b8a3e", "--color-warning": "#c2410c", "--font-display": '"Caveat", cursive', "--font-body": '"Rubik", sans-serif', "--radius-card": "2px", "--radius-button": "2px" },
+};
+const fileDefaults = {};
+function readDefaults() { const cs = getComputedStyle(document.documentElement); [...COLOR_TOKENS.map(t => t[0]), ...Object.keys(FONTS), ...SIZES.map(s => s[0])].forEach(k => fileDefaults[k] = cs.getPropertyValue(k).trim()); }
+function applyTheme() { const r = document.documentElement; Object.keys(fileDefaults).forEach(k => r.style.removeProperty(k)); Object.entries(S.theme || {}).forEach(([k, v]) => r.style.setProperty(k, v)); }
+const tok = (k) => S.theme[k] ?? fileDefaults[k];
+function toHex(c) { const d = document.createElement("canvas").getContext("2d"); d.fillStyle = c; return d.fillStyle.startsWith("#") ? d.fillStyle : "#000000"; }
+function renderTheme() {
+  $("#presets").innerHTML = Object.entries(PRESETS).map(([name, p]) => { const v = (k) => p[k] || fileDefaults[k];
+    return `<button class="preset" data-preset="${esc(name)}"><i style="background:${v("--color-bg")}"></i><i style="background:${v("--color-accent")}"></i><i style="background:${v("--color-accent-2")}"></i><span>${esc(name)}</span></button>`; }).join("");
+  $("#theme-colors").innerHTML = COLOR_TOKENS.map(([k, l]) => `<label class="swatch"><input type="color" data-tok="${k}" value="${toHex(tok(k))}"><span><div>${l}</div><div class="mono">${k}</div></span></label>`).join("");
+  $("#theme-fonts").innerHTML = Object.entries(FONTS).map(([k, [l, opts]]) => { const cur = tok(k); const known = opts.some(o => o[1] === cur);
+    return `<label class="field"><span>${l}</span><select data-tok="${k}">${known ? "" : `<option value="${esc(cur)}">Default</option>`}${opts.map(([n, v]) => `<option value="${esc(v)}" ${v === cur ? "selected" : ""}>${n}</option>`).join("")}</select></label>`; }).join("");
+  $("#theme-sizes").innerHTML = SIZES.map(([k, l, min, max, u]) => { const v = parseFloat(tok(k)) || 0;
+    return `<label class="field"><span>${l}: <b data-out="${k}">${v}${u}</b></span><input type="range" min="${min}" max="${max}" step="1" value="${Math.min(v, max)}" data-tok="${k}" data-unit="${u}"></label>`; }).join("");
+}
+$("#page-theme").addEventListener("input", e => { const k = e.target.dataset.tok; if (!k) return; const v = e.target.value + (e.target.dataset.unit || ""); S.theme[k] = v; document.documentElement.style.setProperty(k, v); saveTheme(); const o = document.querySelector(`[data-out="${k}"]`); if (o) o.textContent = v; });
+$("#page-theme").addEventListener("click", e => { const p = e.target.closest("[data-preset]"); if (p) { S.theme = { ...PRESETS[p.dataset.preset] }; saveTheme(); applyTheme(); renderTheme(); toast("Preset applied"); } });
+$("#theme-reset").addEventListener("click", () => { if (confirm("Reset the theme to the default?")) { S.theme = {}; saveTheme(); applyTheme(); renderTheme(); } });
+$("#theme-copy").addEventListener("click", () => navigator.clipboard.writeText(":root {\n" + Object.keys(fileDefaults).map(k => `  ${k}: ${tok(k)};`).join("\n") + "\n}\n").then(() => toast("Theme CSS copied")));
+
+/* ================= START ================= */
+readDefaults(); renderPublic(); route();
+Cloud.ready.then(moveGuest).then(loadAll);

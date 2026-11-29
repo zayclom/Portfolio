@@ -38,3 +38,7 @@ logs/
 # OS generated files
 Thumbs.db
 Desktop.ini
+
+# Private hub data: never commit
+hub-import.json
+asset-hub-backup-*.json

@@ -1,345 +1,170 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Portfolio of Moad Elhoussaini - Computer Science Technician">
-    <title>Moad Elhoussaini | Computer Science Technician</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@100;200;300;400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Moad Elhoussaini · Portfolio</title>
+<meta name="description" content="Moad Elhoussaini (zayc): Computer Science Technician in Montreal. Projects, skills, and free tools: a to-do list and a health tracker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono&family=Inter:wght@400;600;700&family=Special+Elite&family=Bebas+Neue&family=Caveat:wght@500;700&family=Fraunces:wght@400;700&family=Rubik:wght@400;600&display=swap">
+<link rel="stylesheet" href="theme.css">  <!-- all colors, fonts, corners, spacing -->
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-    <!-- Mobile Header -->
-    <div class="mobile-header" id="mobile-header">
-        <div class="hamburger" id="hamburger">
-            <span class="bar"></span>
-            <span class="bar"></span>
-            <span class="bar"></span>
-        </div>
+<header>
+  <div class="wrap">
+    <a class="brand" href="#work">zayc</a>
+    <nav id="nav">
+      <a href="#work" data-page="work">Work</a>
+      <a href="#about" data-page="about">About</a>
+      <a href="#todo" data-page="todo">To-do</a>
+      <a href="#health" data-page="health">Health</a>
+      <a href="#theme" data-page="theme">Theme</a>
+      <a href="#hub" data-page="hub" id="nav-hub" hidden>My hub</a>
+    </nav>
+    <button class="btn small account-btn" id="account-btn" aria-haspopup="dialog"><span class="dot" id="save-dot"></span><span id="account-label">Guest</span></button>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ================= WORK (home) ================= -->
+  <div class="page" id="page-work">
+    <div class="hero">
+      <p class="muted" style="margin:0 0 8px">Montreal, QC</p>
+      <h1 class="display" id="hero-name"></h1>
+      <p class="lead" id="hero-title"></p>
+      <p class="muted" style="max-width:640px" id="hero-tagline"></p>
+      <div class="row" style="margin-top:16px" id="hero-links"></div>
     </div>
+    <div id="projects"></div>
+  </div>
 
-    <!-- Fixed Left Sidebar -->
-    <aside class="sidebar" id="sidebar">
-        <nav class="sidebar-nav">
-            <a href="#home" class="nav-link active">HOME</a>
-            <a href="#works" class="nav-link">WORKS</a>
-            <a href="#skills" class="nav-link">SKILLS</a>
-            <a href="#contact" class="nav-link">CONTACT</a>
-        </nav>
-        <div class="sidebar-social">
-            <a href="https://www.linkedin.com/in/moad-elhoussaini" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
-            <a href="https://github.com/zayclom" target="_blank" rel="noopener noreferrer" aria-label="GitHub"><i class="fab fa-github"></i></a>
-        </div>
-        <div class="sidebar-contact">
-            <p>For business inquiries, email me at<br><strong>moadelhoussaini2@gmail.com</strong></p>
-        </div>
-    </aside>
+  <!-- ================= ABOUT ================= -->
+  <div class="page" id="page-about">
+    <div class="hero"><h1 class="display">About me</h1></div>
+    <div class="two-col">
+      <div class="panel" id="about-bio"></div>
+      <div class="panel" id="about-facts"></div>
+    </div>
+    <h2 class="display" style="margin:24px 0 12px">Skills</h2>
+    <div class="skills" id="about-skills"></div>
+    <h2 class="display" style="margin:32px 0 12px">Contact</h2>
+    <div class="panel" id="about-contact"></div>
+  </div>
 
-    <!-- Lang Toggle -->
-    <button class="lang-toggle" id="lang-toggle" aria-label="Toggle Language">
-        <span class="lang-text">FR</span>
-    </button>
+  <!-- ================= TODO ================= -->
+  <div class="page" id="page-todo">
+    <div class="hero"><h1 class="display">To-do</h1>
+      <p class="muted">Free to use. Your tasks are private to you: saved in this browser, or in your account if you sign in. Click the ▸ button on a task to open its sub-tasks.</p></div>
+    <form class="panel" id="todo-form">
+      <div class="row" style="align-items:flex-end">
+        <label class="field" style="flex:3;min-width:220px;margin:0"><span>Task</span><input type="text" id="todo-text" placeholder="What do you need to do?" required></label>
+        <label class="field" style="flex:2;min-width:170px;margin:0"><span id="todo-group-label">List (optional)</span><select id="todo-item"></select><input type="text" id="todo-list-name" list="todo-lists" placeholder="e.g. School, Home"></label>
+        <label class="field" style="flex:1;min-width:110px;margin:0"><span>Priority</span><select id="todo-prio"><option value="">None</option><option value="high">High</option><option value="med">Medium</option><option value="low">Low</option></select></label>
+        <label class="field" style="flex:1;min-width:140px;margin:0"><span>Due (optional)</span><input type="date" id="todo-due"></label>
+        <button class="btn primary" type="submit">Add</button>
+      </div>
+      <datalist id="todo-lists"></datalist>
+    </form>
+    <div class="toolbar">
+      <div class="chips" id="todo-filters" style="margin:0"></div>
+      <span style="flex:1"></span>
+      <select id="todo-proj-filter" style="max-width:240px" aria-label="Filter by list"></select>
+      <button class="btn ghost small" id="todo-clear">Clear done</button>
+    </div>
+    <div class="panel"><ul class="list" id="todo-list"></ul></div>
+  </div>
 
-    <!-- Main Content -->
-    <main class="main-content">
+  <!-- ================= HEALTH (the tracker, embedded) ================= -->
+  <div class="page" id="page-health">
+    <div class="hero" style="padding-bottom:12px"><h1 class="display">Kitchen & Health Tracker</h1>
+      <p class="muted">Free to use. Log what you cook and see how your day adds up. Your log is private to you. <a href="health/" target="_blank" rel="noopener">Open full screen ↗</a></p></div>
+    <iframe id="health-frame" title="Kitchen and Health Tracker" loading="lazy"></iframe>
+  </div>
 
-        <!-- Home Section -->
-        <section id="home" class="section section-home">
-            <div class="home-layout">
-                <div class="home-left">
-                    <h1 class="hero-name">MOAD<br>ELHOUSSAINI</h1>
-                    <p class="hero-subtitle">Computer Science Technician</p>
-                    <div class="hero-buttons">
-                        <a href="ResumeMoad.pdf" download class="btn-download"><i class="fas fa-download"></i> Download CV</a>
-                    </div>
-                </div>
-                <div class="home-right">
-                    <h2 class="section-heading">ABOUT ME</h2>
-                    <div class="about-text">
-                        <p>
-                            A young professional from Montreal, I'm passionate about creating solutions and solving problems. 
-                            Whether it's software development, network configuration, or troubleshooting, I place great importance 
-                            on efficient, reliable, and well-executed solutions.
-                        </p>
-                        <p>
-                            A graduate of Cegep de Montreal in Computer Science, I'm looking to join a team where I can 
-                            contribute my skills while continuing to learn and grow. I'm described as efficient, creative, 
-                            and positive, with a collaborative and results-oriented approach.
-                        </p>
-                        <p>
-                            Outside the digital world, I express myself through skateboarding, guitar, and photography. For me, 
-                            creativity goes far beyond code: it's a way of thinking and approaching every project.
-                        </p>
-                        <p>
-                            I have hands-on experience building full-stack web applications, configuring enterprise networks, 
-                            and providing IT support in fast-paced environments. I thrive on tackling challenges that push me 
-                            to explore new technologies and refine my craft.
-                        </p>
-                    </div>
-                    <div class="about-details">
-                        <div class="detail-item">
-                            <span class="detail-label">Location</span>
-                            <span class="detail-value">Montreal, QC</span>
-                        </div>
-                        <div class="detail-item">
-                            <span class="detail-label">Education</span>
-                            <span class="detail-value">DEC - Computer Science, Cegep de Montreal</span>
-                        </div>
-                        <div class="detail-item">
-                            <span class="detail-label">Languages</span>
-                            <span class="detail-value">French, English, Arabic</span>
-                        </div>
-                        <div class="detail-item">
-                            <span class="detail-label">Interests</span>
-                            <span class="detail-value">Skateboarding, Guitar, Photography</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
+  <!-- ================= THEME ================= -->
+  <div class="page" id="page-theme">
+    <div class="hero"><h1 class="display">Theme</h1>
+      <p class="muted">Make this site look the way you like. Changes show live and are saved for you (in this browser, or your account).</p></div>
+    <div class="panel"><h3>Presets</h3><div class="row" id="presets"></div></div>
+    <div class="panel"><h3>Colors</h3><div class="theme-grid" id="theme-colors"></div></div>
+    <div class="two-col">
+      <div class="panel"><h3>Fonts</h3><div id="theme-fonts"></div></div>
+      <div class="panel"><h3>Corners & spacing</h3><div id="theme-sizes"></div></div>
+    </div>
+    <div class="panel"><h3>Reset</h3><div class="row">
+      <button class="btn" id="theme-copy">Copy as CSS</button>
+      <button class="btn" id="theme-reset">Reset to default</button></div></div>
+  </div>
 
-        <!-- Works Section -->
-        <section id="works" class="section section-works">
-            <h2 class="section-heading">WORKS</h2>
+  <!-- ================= MY HUB (owner only; data comes from my private database rows) ================= -->
+  <div class="page" id="page-hub">
+    <div class="hero" style="padding-bottom:16px"><h1 class="display">My hub</h1>
+      <p class="muted">Only you can see this. Everything here loads from your private database rows.</p></div>
+    <div id="hub-empty" class="panel" hidden>
+      <h3>Import your asset hub</h3>
+      <p class="muted" style="margin-top:0">One-time step. Pick <span class="mono">hub-import.json</span> from your PC (it's in your local <span class="mono">Portfolio</span> folder). It holds your asset list, preview images, starter to-dos and pantry. Optional: also pick a backup exported from the local hub to bring your notes along.</p>
+      <label class="field"><span>hub-import.json</span><input type="file" id="imp-main" accept=".json"></label>
+      <label class="field"><span>Local hub backup (optional)</span><input type="file" id="imp-backup" accept=".json"></label>
+      <div class="row"><button class="btn primary" id="imp-go">Import</button><span class="muted" id="imp-status"></span></div>
+    </div>
+    <div class="assets-layout" id="hub-main" hidden>
+      <aside class="sidebar" aria-label="Categories">
+        <input type="search" id="search" placeholder="Search everything…" aria-label="Search assets">
+        <div class="side-label">Categories</div>
+        <div id="chips" class="side-list"></div>
+        <div class="side-label">Show</div>
+        <select id="filter-notes" aria-label="Filter by notes">
+          <option value="">All items</option>
+          <option value="notes">Has my notes</option>
+          <option value="improve">Has open improvements</option>
+          <option value="none">No notes yet</option>
+        </select>
+        <button class="btn" id="btn-add" style="width:100%;margin-top:calc(var(--space-unit)*2)">+ Add item</button>
+        <button class="btn ghost small" id="btn-reimport" style="width:100%;margin-top:8px">Re-import…</button>
+      </aside>
+      <div class="content">
+        <div id="crumb" class="crumb"></div>
+        <div id="sections"></div>
+      </div>
+    </div>
+  </div>
+</main>
 
-            <div class="works-category">
-                <h3 class="category-label">College Projects</h3>
-                <div class="works-grid">
-                    <div class="work-card">
-                        <div class="work-number">01</div>
-                        <h3>MIBR Auto-Detection (AI Images)</h3>
-                        <p>Automated image recognition tool using AI for object detection and classification.</p>
-                        <div class="work-tags">
-                            <span>Python</span>
-                            <span>Flask</span>
-                            <span>AI/ML</span>
-                        </div>
-                    </div>
-                    <div class="work-card">
-                        <div class="work-number">02</div>
-                        <h3>Online Library Website</h3>
-                        <p>Book management and lending system with relational database and intuitive user interface.</p>
-                        <div class="work-tags">
-                            <span>PHP</span>
-                            <span>MySQL</span>
-                            <span>HTML/CSS</span>
-                        </div>
-                    </div>
-                    <div class="work-card">
-                        <div class="work-number">03</div>
-                        <h3>Android Delivery App</h3>
-                        <p>Mobile delivery application with real-time tracking system and database management.</p>
-                        <div class="work-tags">
-                            <span>Java</span>
-                            <span>Android</span>
-                            <span>Firebase</span>
-                        </div>
-                    </div>
-                    <div class="work-card">
-                        <div class="work-number">04</div>
-                        <h3>IoT Smart LED Control</h3>
-                        <p>Real-time communication between Raspberry Pi, interactive button, and automated LED lighting system.</p>
-                        <div class="work-tags">
-                            <span>Raspberry Pi</span>
-                            <span>Python</span>
-                            <span>IoT</span>
-                        </div>
-                    </div>
-                    <div class="work-card">
-                        <div class="work-number">05</div>
-                        <h3>Energy Drinks E-commerce</h3>
-                        <p>Complete online platform for ordering energy drinks with integrated payment system.</p>
-                        <div class="work-tags">
-                            <span>React</span>
-                            <span>MongoDB</span>
-                            <span>Node.js</span>
-                        </div>
-                    </div>
-                    <div class="work-card">
-                        <div class="work-number">06</div>
-                        <h3>Windows Calculator App</h3>
-                        <p>Desktop application with a modern interface and advanced calculation features.</p>
-                        <div class="work-tags">
-                            <span>C#</span>
-                            <span>WPF</span>
-                            <span>Windows</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<footer class="wrap muted foot">© Moad Elhoussaini · <a href="https://github.com/zayclom">GitHub</a> · <a href="https://www.linkedin.com/in/moad-elhoussaini">LinkedIn</a></footer>
 
-            <div class="works-category">
-                <h3 class="category-label">Personal Projects</h3>
-                <div class="works-grid">
-                    <div class="work-card">
-                        <div class="work-number">07</div>
-                        <h3>Competitive Game Website</h3>
-                        <p>Competitive gaming site with ranking system and real-time matchmaking.</p>
-                        <div class="work-tags">
-                            <span>Game Dev</span>
-                            <span>Multiplayer</span>
-                        </div>
-                    </div>
-                    <div class="work-card">
-                        <div class="work-number">08</div>
-                        <h3>Guess The Trick</h3>
-                        <p>Interactive guessing game where you discover hidden tricks and solve puzzles.</p>
-                        <div class="work-tags">
-                            <span>Quiz</span>
-                            <span>Logic</span>
-                        </div>
-                    </div>
-                    <div class="work-card">
-                        <div class="work-number">09</div>
-                        <h3>Would You Rather</h3>
-                        <p>Dilemma choice app with live statistics and social sharing of results.</p>
-                        <div class="work-tags">
-                            <span>Social</span>
-                            <span>Interactive</span>
-                        </div>
-                    </div>
-                    <div class="work-card">
-                        <div class="work-number">10</div>
-                        <h3>Environmental Awareness</h3>
-                        <p>Environmental awareness site with interactive data and calculated ecological impact.</p>
-                        <div class="work-tags">
-                            <span>Eco</span>
-                            <span>Educational</span>
-                        </div>
-                    </div>
-                    <div class="work-card">
-                        <div class="work-number">11</div>
-                        <h3>Boycott Website</h3>
-                        <p>Awareness platform to promote ethical alternatives and inform about boycotts.</p>
-                        <div class="work-tags">
-                            <span>Activism</span>
-                            <span>Database</span>
-                        </div>
-                    </div>
-                    <div class="work-card">
-                        <div class="work-number">12</div>
-                        <h3>Tierlist Maker</h3>
-                        <p>Custom tierlist creator with drag-and-drop, saving, and sharing of rankings.</p>
-                        <div class="work-tags">
-                            <span>Drag &amp; Drop</span>
-                            <span>Ranking</span>
-                        </div>
-                    </div>
-                    <div class="work-card">
-                        <div class="work-number">13</div>
-                        <h3>Calculator</h3>
-                        <p>Modern web calculator with advanced functions, history, and minimalist design.</p>
-                        <div class="work-tags">
-                            <span>Math</span>
-                            <span>Utility</span>
-                        </div>
-                    </div>
-                    <div class="work-card">
-                        <div class="work-number">14</div>
-                        <h3>Guitar Learning Guide</h3>
-                        <p>Interactive guide with exercises, video tutorials, and progress tracker for guitarists.</p>
-                        <div class="work-tags">
-                            <span>Music</span>
-                            <span>Learning</span>
-                        </div>
-                    </div>
-                    <div class="work-card">
-                        <div class="work-number">15</div>
-                        <h3>Munchies Website</h3>
-                        <p>Recipe and culinary discovery site with smart recommendations and cooking mode.</p>
-                        <div class="work-tags">
-                            <span>Food</span>
-                            <span>Recipes</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
+<!-- project / asset details -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-label="Details"><div class="inner" id="drawer-inner"></div></aside>
 
-        <!-- Skills Section -->
-        <section id="skills" class="section section-skills">
-            <h2 class="section-heading">SKILLS</h2>
-            <div class="skills-layout">
-                <div class="skill-group">
-                    <h3 class="skill-group-title">IT & Networking</h3>
-                    <div class="skill-list">
-                        <span>Windows Server</span><span>Ubuntu Linux</span><span>macOS</span>
-                        <span>TCP/IP</span><span>DNS & DHCP</span><span>VPN</span>
-                        <span>Firewalls</span><span>Active Directory</span><span>Office 365</span>
-                        <span>VMware</span><span>Hyper-V</span><span>ServiceNow</span>
-                        <span>Jira</span><span>PowerShell</span><span>Bash</span>
-                        <span>MFA</span><span>Azure</span><span>Google Workspace</span>
-                    </div>
-                </div>
-                <div class="skill-group">
-                    <h3 class="skill-group-title">Programming & Web</h3>
-                    <div class="skill-list">
-                        <span>HTML5</span><span>CSS3</span><span>JavaScript</span>
-                        <span>Bootstrap</span><span>React</span><span>Node.js</span>
-                        <span>Python</span><span>Responsive Design</span><span>OOP</span>
-                        <span>Git/GitHub</span>
-                    </div>
-                </div>
-                <div class="skill-group">
-                    <h3 class="skill-group-title">Databases</h3>
-                    <div class="skill-list">
-                        <span>MySQL</span><span>SQLite</span><span>MongoDB</span>
-                        <span>SQL Server</span><span>Firebase</span>
-                    </div>
-                </div>
-                <div class="skill-group">
-                    <h3 class="skill-group-title">API & Frameworks</h3>
-                    <div class="skill-list">
-                        <span>REST API</span><span>ASP.NET</span><span>Flask</span><span>AWS</span>
-                    </div>
-                </div>
-                <div class="skill-group">
-                    <h3 class="skill-group-title">Creative</h3>
-                    <div class="skill-list">
-                        <span>Photoshop</span><span>Photo Editing</span>
-                        <span>Premiere Pro</span><span>Video Editing</span>
-                    </div>
-                </div>
-            </div>
-        </section>
+<!-- account -->
+<dialog id="account-dialog">
+  <div id="account-body"></div>
+  <form method="dialog" class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn">Close</button></form>
+</dialog>
 
-        <!-- Contact Section -->
-        <section id="contact" class="section section-contact">
-            <h2 class="section-heading">CONTACT</h2>
-            <div class="contact-layout">
-                <div class="contact-item">
-                    <span class="contact-label">Email</span>
-                    <a href="mailto:moadelhoussaini2@gmail.com">moadelhoussaini2@gmail.com</a>
-                </div>
-                <div class="contact-item">
-                    <span class="contact-label">Phone</span>
-                    <a href="tel:+14383640807">(438) 364 0807</a>
-                </div>
-                <div class="contact-item">
-                    <span class="contact-label">Location</span>
-                    <span>Montreal, QC</span>
-                </div>
-                <div class="contact-item">
-                    <span class="contact-label">LinkedIn</span>
-                    <a href="https://www.linkedin.com/in/moad-elhoussaini" target="_blank" rel="noopener noreferrer">linkedin.com/in/moad-elhoussaini</a>
-                </div>
-                <div class="contact-item">
-                    <span class="contact-label">GitHub</span>
-                    <a href="https://github.com/zayclom" target="_blank" rel="noopener noreferrer">github.com/zayclom</a>
-                </div>
-            </div>
-        </section>
+<!-- add hub item -->
+<dialog id="add-dialog">
+  <form method="dialog" id="add-form">
+    <h2 class="display" style="margin-bottom:16px" id="add-title">Add item</h2>
+    <label class="field"><span>Name</span><input type="text" name="name" required></label>
+    <label class="field"><span>Category</span><select name="cat" id="add-cat"></select></label>
+    <label class="field"><span>Type</span><input type="text" name="type" placeholder="e.g. Blender (.blend)"></label>
+    <label class="field"><span>File location or link</span><input type="text" name="path" placeholder="C:\Users\...\file.blend"></label>
+    <label class="field"><span>Short description</span><textarea name="desc" style="min-height:70px"></textarea></label>
+    <div class="row" style="justify-content:flex-end">
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn primary" value="ok">Save</button>
+    </div>
+  </form>
+</dialog>
+<div class="toast" id="toast"></div>
 
-        <!-- Footer -->
-        <footer class="footer">
-            <p>&copy; Moad Elhoussaini</p>
-        </footer>
-    </main>
-
-    <script src="translations.js"></script>
-    <script src="script.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="cloud.js"></script>
+<script src="public-data.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

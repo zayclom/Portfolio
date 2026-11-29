@@ -1,0 +1,42 @@
+/* =====================================================================
+   THEME TOKENS: change the whole look of the site from here.
+   ---------------------------------------------------------------------
+   Two ways to edit:
+   1. In the site: click "Theme" in the top bar. Colors, fonts, corners
+      and spacing are saved in your browser and override these values.
+   2. Here in this file: change the values below and refresh the page.
+      (Hit "Reset to file defaults" in the Theme page if your saved theme
+      is hiding your edits.)
+   ===================================================================== */
+:root {
+  /* ---- Colors ---- */
+  --color-bg:          #16130f;  /* page background */
+  --color-surface:     #221d17;  /* cards, panels */
+  --color-surface-2:   #2d261e;  /* inputs, hovered cards */
+  --color-border:      #3d342a;  /* lines around cards and inputs */
+  --color-text:        #efe6d8;  /* main text */
+  --color-text-muted:  #a89a86;  /* labels, secondary text */
+  --color-accent:      #e0643a;  /* buttons, active tab, links */
+  --color-accent-text: #16130f;  /* text on top of the accent color */
+  --color-accent-2:    #8fc7a4;  /* second accent: tags, done ticks */
+  --color-warning:     #e8b64c;  /* "private / not mine" flags */
+
+  /* ---- Fonts ---- */
+  --font-display: "Permanent Marker", "Segoe Print", cursive;      /* big headings */
+  --font-body:    "Space Grotesk", "Segoe UI", system-ui, sans-serif; /* everything else */
+  --font-mono:    "IBM Plex Mono", Consolas, monospace;              /* file paths */
+  --font-size-base: 15px;
+
+  /* ---- Corners ---- */
+  --radius-card:   10px;  /* cards, panels, preview images */
+  --radius-button: 6px;   /* buttons, inputs */
+  --radius-pill:   999px; /* tags and category chips */
+
+  /* ---- Spacing ---- */
+  --space-unit: 8px;      /* every gap and padding is a multiple of this */
+  --card-min-width: 240px;/* smaller = more cards per row */
+
+  /* ---- Extras ---- */
+  --shadow-card: 0 2px 0 rgba(0,0,0,.35);
+  --border-width: 1px;
+}
