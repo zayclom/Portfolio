@@ -563,17 +563,6 @@ const ASSETS = [
   }
  },
  {
-  "id": "reel-28",
-  "cat": "video",
-  "name": "Reel #28: 30 hobbies, 1 game",
-  "type": "Reel draft (MP4) + blueprint",
-  "desc": "First devlog reel, built from a shot list and blueprint with my own build script. Waiting on new Unity and camera shots.",
-  "tags": [
-   "Reel",
-   "Instagram"
-  ]
- },
- {
   "id": "devlog-system",
   "cat": "video",
   "name": "Devlog system",
