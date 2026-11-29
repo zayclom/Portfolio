@@ -563,28 +563,6 @@ const ASSETS = [
   }
  },
  {
-  "id": "devlog-system",
-  "cat": "video",
-  "name": "Devlog system",
-  "type": "Folders, playbook, tools",
-  "desc": "'Skate tape meets sketchbook' devlog pipeline: _Inbox per program, Reel Playbook, 40 ranked reel ideas, reel rules checklist, _Tools build scripts and transcripts.",
-  "tags": [
-   "Workflow"
-  ],
-  "thumb": "img/assets/devlog-system.jpg"
- },
- {
-  "id": "brandkit",
-  "cat": "video",
-  "name": "Brand kit",
-  "type": "Krita UI + music TODO",
-  "desc": "Hand-drawn reel frame, stream scenes and alerts, own font, plus signature riff stingers, loops and SFX.",
-  "tags": [
-   "Brand"
-  ],
-  "thumb": "img/assets/brandkit.jpg"
- },
- {
   "id": "youtube-01",
   "cat": "video",
   "name": "YouTube #1: Grunge story",
