@@ -457,11 +457,7 @@ const ASSETS = [
   "tags": [
    "Original",
    "Guitar"
-  ],
-  "media": {
-   "type": "audio",
-   "src": "media/thin-rope.mp3"
-  }
+  ]
  },
  {
   "id": "simple-beat",
@@ -472,11 +468,7 @@ const ASSETS = [
   "tags": [
    "Original",
    "Loop"
-  ],
-  "media": {
-   "type": "audio",
-   "src": "media/simple-beat.mp3"
-  }
+  ]
  },
  {
   "id": "takes-bohemian",
@@ -487,11 +479,7 @@ const ASSETS = [
   "tags": [
    "Guitar",
    "Cover"
-  ],
-  "media": {
-   "type": "audio",
-   "src": "media/takes-bohemian.mp3"
-  }
+  ]
  },
  {
   "id": "takes-gerudo",
@@ -502,11 +490,7 @@ const ASSETS = [
   "tags": [
    "Guitar",
    "Cover"
-  ],
-  "media": {
-   "type": "audio",
-   "src": "media/takes-gerudo.mp3"
-  }
+  ]
  },
  {
   "id": "voice-memos",
