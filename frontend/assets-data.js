@@ -108,6 +108,49 @@ const ASSETS = [
   "thumb": "img/assets/grunge-world-tools.jpg"
  },
  {
+  "id": "skatepark-photos",
+  "cat": "game",
+  "name": "Skatepark photos",
+  "type": "Photos (7)",
+  "desc": "Night and dusk photos I took at two Montreal skateparks: Van Horne, the graffiti-covered park under the viaduct, and Père-Marquette. Reference for building Grunge's Montreal open world.",
+  "tags": [
+   "Photography",
+   "Reference",
+   "Montreal"
+  ],
+  "thumb": "img/assets/skatepark-photos.jpg",
+  "gallery": [
+   {
+    "name": "Van Horne 1",
+    "thumb": "img/assets/g/ref_vanhorne_01.jpg"
+   },
+   {
+    "name": "Van Horne 2",
+    "thumb": "img/assets/g/ref_vanhorne_02.jpg"
+   },
+   {
+    "name": "Van Horne 3",
+    "thumb": "img/assets/g/ref_vanhorne_03.jpg"
+   },
+   {
+    "name": "Van Horne 4",
+    "thumb": "img/assets/g/ref_vanhorne_04.jpg"
+   },
+   {
+    "name": "Van Horne 5",
+    "thumb": "img/assets/g/ref_vanhorne_05.jpg"
+   },
+   {
+    "name": "Père-Marquette 1",
+    "thumb": "img/assets/g/ref_peremarquette_01.jpg"
+   },
+   {
+    "name": "Père-Marquette 2",
+    "thumb": "img/assets/g/ref_peremarquette_02.jpg"
+   }
+  ]
+ },
+ {
   "id": "grunge-anims",
   "cat": "game",
   "name": "Player animation set",
