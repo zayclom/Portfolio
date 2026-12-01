@@ -10,7 +10,7 @@ const ABOUT = {
   tagline: "Web apps, IT support and networks by day. Skate games, guitar and drawing the rest of the time.",
   location: "Montreal, QC",
   education: "DEC in Computer Science, Cégep de Montréal",
-  languages: "French, English, Arabic",
+  languages: "French (TCF Canada B2), English (IELTS 6.0), Arabic",
   interests: "Skateboarding, guitar, drawing, game dev",
   bio: [
     "I'm a young professional from Montreal who likes building solutions and solving problems. Whether it's software development, network configuration or troubleshooting, I care about work that is efficient, reliable and well done.",
