@@ -372,6 +372,8 @@ function renderTodos() {
   $("#todo-list").innerHTML = list.map(t => rowHtml(t, "todo")).join("") ||
     `<li class="muted" style="justify-content:center;padding:24px">${S.todos.length ? "Nothing here." : "No tasks yet. Add your first one above."}</li>`;
 }
+// web addresses in a task become a short clickable "Open" link
+const linkText = (s) => esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">Open ↗</a>`);
 function rowHtml(x, kind) {
   let meta = "";
   if (kind === "todo") {
@@ -385,7 +387,7 @@ function rowHtml(x, kind) {
   const open = subs && openSubs.has(x.id);
   return `<li class="${x.done ? "done" : ""}" data-kind="${kind}" data-id="${esc(x.id)}" ${kind === "sub" ? `data-parent="${esc(x.parent)}"` : ""}>
     <input type="checkbox" ${x.done ? "checked" : ""} data-act="toggle" aria-label="Done">
-    <span class="txt">${esc(x.text)} ${meta}</span>
+    <span class="txt">${linkText(x.text)} ${meta}</span>
     ${subs ? `<button class="btn small subs-btn ${subs.length && subDone === subs.length ? "all-done" : ""}" data-act="subs" aria-expanded="${open}">${open ? "▾" : "▸"} ${subs.length ? `${subDone}/${subs.length}` : "+ sub-tasks"}</button>` : ""}
     <button class="btn ghost small" data-act="edit">Edit</button>
     <button class="btn ghost small" data-act="del" aria-label="Delete">✕</button>
