@@ -244,13 +244,36 @@ const ASSETS = [
   "cat": "3d",
   "name": "Mo v2 (player character)",
   "type": "Blender 5.2 (.blend)",
-  "desc": "The remodelled hero: one merged mesh with a 4x2 hand-drawn face atlas for expressions, a Unity-humanoid rig with IK controls, sway bones for his fur and a dangling belt chain.",
+  "desc": "The remodelled hero: one merged mesh with a 4x2 hand-drawn face atlas for expressions, a Unity-humanoid rig with IK controls, sway bones for his fur and a dangling belt chain. Renders: textured (front, 3/4, side), clay and wireframe, made with my own Blender render script.",
   "tags": [
    "Modelling",
    "Rigging",
-   "UVs"
+   "UVs",
+   "Portfolio renders"
   ],
-  "thumb": "img/assets/mo-v2.jpg"
+  "thumb": "img/assets/render_mo.jpg",
+  "gallery": [
+   {
+    "name": "3/4 view",
+    "thumb": "img/assets/g/render_mo_34.jpg"
+   },
+   {
+    "name": "Front",
+    "thumb": "img/assets/g/render_mo_front.jpg"
+   },
+   {
+    "name": "Side",
+    "thumb": "img/assets/g/render_mo_side.jpg"
+   },
+   {
+    "name": "Clay render",
+    "thumb": "img/assets/g/render_mo_clay.jpg"
+   },
+   {
+    "name": "Wireframe",
+    "thumb": "img/assets/g/render_mo_wire.jpg"
+   }
+  ]
  },
  {
   "id": "mo-fbx",
@@ -291,23 +314,69 @@ const ASSETS = [
   "cat": "3d",
   "name": "GreatSkate",
   "type": "Blender model + texture",
-  "desc": "Mo's big skateboard weapon, UV-unwrapped and hand-textured. In game as Models/Weapons/GreatSkate.fbx.",
+  "desc": "Mo's big skateboard weapon, UV-unwrapped and hand-textured. In game as Models/Weapons/GreatSkate.fbx. Renders: textured (front, 3/4, side), clay and wireframe, made with my own Blender render script.",
   "tags": [
    "Prop",
-   "Weapon"
+   "Weapon",
+   "Portfolio renders"
   ],
-  "thumb": "img/assets/greatskate.jpg"
+  "thumb": "img/assets/render_greatskate.jpg",
+  "gallery": [
+   {
+    "name": "3/4 view",
+    "thumb": "img/assets/g/render_greatskate_34.jpg"
+   },
+   {
+    "name": "Front",
+    "thumb": "img/assets/g/render_greatskate_front.jpg"
+   },
+   {
+    "name": "Side",
+    "thumb": "img/assets/g/render_greatskate_side.jpg"
+   },
+   {
+    "name": "Clay render",
+    "thumb": "img/assets/g/render_greatskate_clay.jpg"
+   },
+   {
+    "name": "Wireframe",
+    "thumb": "img/assets/g/render_greatskate_wire.jpg"
+   }
+  ]
  },
  {
   "id": "agent1",
   "cat": "3d",
   "name": "Agent 1",
   "type": "Blender (.blend), rigged",
-  "desc": "The government agent enemy, modelled, UV'd and rigged.",
+  "desc": "The government agent enemy, modelled, UV'd and rigged. Renders: textured (front, 3/4, side), clay and wireframe, made with my own Blender render script.",
   "tags": [
-   "Character"
+   "Character",
+   "Portfolio renders"
   ],
-  "thumb": "img/assets/agent1.jpg"
+  "thumb": "img/assets/render_agent1.jpg",
+  "gallery": [
+   {
+    "name": "3/4 view",
+    "thumb": "img/assets/g/render_agent1_34.jpg"
+   },
+   {
+    "name": "Front",
+    "thumb": "img/assets/g/render_agent1_front.jpg"
+   },
+   {
+    "name": "Side",
+    "thumb": "img/assets/g/render_agent1_side.jpg"
+   },
+   {
+    "name": "Clay render",
+    "thumb": "img/assets/g/render_agent1_clay.jpg"
+   },
+   {
+    "name": "Wireframe",
+    "thumb": "img/assets/g/render_agent1_wire.jpg"
+   }
+  ]
  },
  {
   "id": "ahuntsic",
