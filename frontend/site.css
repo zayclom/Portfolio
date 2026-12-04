@@ -146,6 +146,12 @@ section.cat > p { margin: 4px 0 calc(var(--space-unit) * 2); }
 .list .meta { font-size: .78em; color: var(--color-text-muted); }
 .prio { font-size: .72em; border-radius: var(--radius-pill); padding: 0 8px; border: var(--border-width) solid currentColor; }
 .prio.high { color: var(--color-accent); } .prio.med { color: var(--color-warning); } .prio.low { color: var(--color-text-muted); }
+/* to-do category sections */
+.list li.cat-head { border-bottom: none; padding-top: calc(var(--space-unit) * 2); gap: var(--space-unit); }
+.list li.cat-head:first-child { padding-top: 0; }
+.list li.cat-head h3 { margin: 0; font-size: 1em; }
+.list li.cat-head .n { font-size: .78em; color: var(--color-text-muted); }
+.cat-pick { width: auto; font-size: .78em; padding: 0 4px; margin: 0; }
 
 /* ---- pages ---- */
 .page { display: none; padding-bottom: calc(var(--space-unit) * 8); }

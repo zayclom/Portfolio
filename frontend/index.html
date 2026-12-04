@@ -80,6 +80,7 @@
       <div class="row" style="align-items:flex-end">
         <label class="field" style="flex:3;min-width:220px;margin:0"><span>Task</span><input type="text" id="todo-text" placeholder="What do you need to do?" required></label>
         <label class="field" style="flex:2;min-width:170px;margin:0"><span id="todo-group-label">List (optional)</span><select id="todo-item"></select><input type="text" id="todo-list-name" list="todo-lists" placeholder="e.g. School, Home"></label>
+        <label class="field" style="flex:2;min-width:160px;margin:0" id="todo-cat-field" hidden><span>Category</span><select id="todo-cat"></select></label>
         <label class="field" style="flex:1;min-width:110px;margin:0"><span>Priority</span><select id="todo-prio"><option value="">None</option><option value="high">High</option><option value="med">Medium</option><option value="low">Low</option></select></label>
         <label class="field" style="flex:1;min-width:140px;margin:0"><span>Due (optional)</span><input type="date" id="todo-due"></label>
         <button class="btn primary" type="submit">Add</button>
@@ -89,6 +90,7 @@
     <div class="toolbar">
       <div class="chips" id="todo-filters" style="margin:0"></div>
       <span style="flex:1"></span>
+      <select id="todo-cat-filter" style="max-width:200px" aria-label="Filter by category" hidden></select>
       <select id="todo-proj-filter" style="max-width:240px" aria-label="Filter by list"></select>
       <button class="btn ghost small" id="todo-clear">Clear done</button>
     </div>

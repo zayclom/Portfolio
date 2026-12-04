@@ -340,6 +340,10 @@ Cloud.onAuth(async () => {
 let todoFilter = "open";
 const openSubs = new Set();
 const ownerMode = () => Cloud.isOwner && S.catalog;
+// the owner's three big categories (tasks without one show under "Other")
+const TODO_CATS = [["job", "Job Search"], ["grunge", "Grunge Indie Game"], ["content", "Content Creation"]];
+const catName = (c) => (TODO_CATS.find(([k]) => k === c) || [, "Other"])[1];
+const catOptions = (blank) => `<option value="">${blank}</option>` + TODO_CATS.map(([k, n]) => `<option value="${k}">${n}</option>`).join("");
 function groupOf(t) { return ownerMode() ? (t.item || "") : (t.list || ""); }
 function groupName(g) { return ownerMode() ? (hubItem(g)?.name || "") : g; }
 function groupOptions(blank) {
@@ -356,6 +360,11 @@ function renderTodos() {
   const owner = ownerMode();
   $("#todo-group-label").textContent = owner ? "Project (optional)" : "List (optional)";
   $("#todo-item").hidden = !owner; $("#todo-list-name").hidden = owner;
+  $("#todo-cat-field").hidden = !owner; $("#todo-cat-filter").hidden = !owner;
+  if (!$("#todo-cat").options.length) {
+    $("#todo-cat").innerHTML = catOptions("No category");
+    $("#todo-cat-filter").innerHTML = catOptions("All categories") + `<option value="other">Other</option>`;
+  }
   const keepItem = $("#todo-item").value, keepF = $("#todo-proj-filter").value;
   $("#todo-item").innerHTML = groupOptions("No project"); $("#todo-item").value = keepItem;
   $("#todo-proj-filter").innerHTML = groupOptions(owner ? "All projects" : "All lists"); $("#todo-proj-filter").value = keepF;
@@ -369,7 +378,16 @@ function renderTodos() {
     .filter(t => todoFilter === "all" || (todoFilter === "done" ? t.done : !t.done))
     .filter(t => !f || groupOf(t) === f)
     .sort((a, b) => (a.done - b.done) || (order[a.prio || ""] - order[b.prio || ""]) || ((a.due || "9999") < (b.due || "9999") ? -1 : (a.due || "9999") > (b.due || "9999") ? 1 : 0) || b.created - a.created);
-  $("#todo-list").innerHTML = list.map(t => rowHtml(t, "todo")).join("") ||
+  const cf = $("#todo-cat-filter").value;
+  const shown = owner && cf ? list.filter(t => (t.cat || "") === (cf === "other" ? "" : cf)) : list;
+  let html = shown.map(t => rowHtml(t, "todo")).join("");
+  if (owner && !cf) {  // one section per category, in a fixed order
+    html = [...TODO_CATS.map(([k]) => k), ""].map(k => {
+      const rows = shown.filter(t => (t.cat || "") === k); if (!rows.length) return "";
+      return `<li class="cat-head"><h3>${catName(k)}</h3><span class="n">${rows.length}</span></li>` + rows.map(t => rowHtml(t, "todo")).join("");
+    }).join("");
+  }
+  $("#todo-list").innerHTML = html ||
     `<li class="muted" style="justify-content:center;padding:24px">${S.todos.length ? "Nothing here." : "No tasks yet. Add your first one above."}</li>`;
 }
 // web addresses in a task become a short clickable "Open" link
@@ -389,6 +407,7 @@ function rowHtml(x, kind) {
     <input type="checkbox" ${x.done ? "checked" : ""} data-act="toggle" aria-label="Done">
     <span class="txt">${linkText(x.text)} ${meta}</span>
     ${subs ? `<button class="btn small subs-btn ${subs.length && subDone === subs.length ? "all-done" : ""}" data-act="subs" aria-expanded="${open}">${open ? "▾" : "▸"} ${subs.length ? `${subDone}/${subs.length}` : "+ sub-tasks"}</button>` : ""}
+    ${kind === "todo" && ownerMode() ? `<select class="cat-pick" aria-label="Category">${catOptions("Other").replace(`value="${x.cat || ""}"`, `value="${x.cat || ""}" selected`)}</select>` : ""}
     <button class="btn ghost small" data-act="edit">Edit</button>
     <button class="btn ghost small" data-act="del" aria-label="Delete">✕</button>
     ${open ? `<div class="subs">
@@ -437,12 +456,19 @@ $("#todo-form").addEventListener("submit", e => {
   e.preventDefault();
   const text = $("#todo-text").value.trim(); if (!text) return;
   const t = { id: uid(), text, done: false, prio: $("#todo-prio").value, due: $("#todo-due").value, created: Date.now(), subs: [] };
-  if (ownerMode()) t.item = $("#todo-item").value; else t.list = $("#todo-list-name").value.trim();
+  if (ownerMode()) { t.item = $("#todo-item").value; t.cat = $("#todo-cat").value; } else t.list = $("#todo-list-name").value.trim();
   S.todos.unshift(t); saveTodos();
   $("#todo-text").value = ""; $("#todo-due").value = ""; renderTodos(); $("#todo-text").focus();
 });
 $("#todo-filters").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (b) { todoFilter = b.dataset.f; renderTodos(); } });
 $("#todo-proj-filter").addEventListener("change", renderTodos);
+$("#todo-cat-filter").addEventListener("change", renderTodos);
+// move a task to another category from its row
+$("#todo-list").addEventListener("change", e => {
+  const sel = e.target.closest(".cat-pick"); if (!sel) return;
+  const t = S.todos.find(x => x.id === sel.closest("li[data-id]").dataset.id); if (!t) return;
+  t.cat = sel.value; saveTodos(); renderTodos();
+});
 $("#todo-clear").addEventListener("click", () => {
   const n = S.todos.filter(t => t.done).length; if (!n) return toast("No done tasks");
   if (confirm(`Delete ${n} done task${n > 1 ? "s" : ""}?`)) { S.todos = S.todos.filter(t => !t.done); saveTodos(); renderTodos(); }
