@@ -43,6 +43,13 @@ function route() {
   if (page === "creative") { creativeCat = ASSET_CATEGORIES.some(c => c.id === sub) ? sub : "all"; renderCreative(); }
   document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el.id === "page-" + page));
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("active", a.dataset.page === page));
+  // the menu holding the current page lights up and shows its name ("Me · Work")
+  document.querySelectorAll(".nav-group").forEach(g => {
+    const cur = g.querySelector("a.active");
+    g.classList.toggle("has-active", !!cur);
+    g.querySelector(".nav-cur").textContent = cur ? " · " + cur.textContent.replace(" 🔒", "") : "";
+  });
+  closeNavMenus();
   if (page === "todo") renderTodos();
   if (page === "events") renderEvents();
   if (page === "deadlines") renderDeadlines();
@@ -50,6 +57,19 @@ function route() {
   if (page === "health") loadHealthFrame();
 }
 addEventListener("hashchange", route);
+
+/* header menus: "Me" and "Features" open on click (and on hover with a mouse) */
+function closeNavMenus(except) {
+  document.querySelectorAll(".nav-group.open").forEach(g => { if (g !== except) { g.classList.remove("open"); g.querySelector(".nav-group-btn").setAttribute("aria-expanded", "false"); } });
+}
+document.querySelectorAll(".nav-group-btn").forEach(btn => btn.addEventListener("click", e => {
+  const g = btn.closest(".nav-group"), open = !g.classList.contains("open");
+  closeNavMenus(g); g.classList.toggle("open", open); btn.setAttribute("aria-expanded", String(open));
+  if (open) g.querySelector(".nav-menu a:not([hidden])")?.focus({ preventScroll: true });
+  e.stopPropagation();
+}));
+document.addEventListener("click", e => { if (!e.target.closest(".nav-group")) closeNavMenus(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeNavMenus(); });
 
 /* ================= WORK + ABOUT (public) ================= */
 function renderPublic() {

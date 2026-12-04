@@ -16,15 +16,25 @@
   <div class="wrap">
     <a class="brand" href="#work">zayc</a>
     <nav id="nav">
-      <a href="#work" data-page="work">Work</a>
-      <a href="#creative" data-page="creative">Creative</a>
-      <a href="#about" data-page="about">About</a>
-      <a href="#todo" data-page="todo">To-do</a>
-      <a href="#events" data-page="events">Events</a>
-      <a href="#health" data-page="health">Health</a>
-      <a href="#theme" data-page="theme">Theme</a>
-      <a href="#deadlines" data-page="deadlines" id="nav-deadlines" hidden>Deadlines</a>
-      <a href="#hub" data-page="hub" id="nav-hub" hidden>My hub</a>
+      <div class="nav-group">
+        <button class="nav-group-btn" type="button" aria-haspopup="true" aria-expanded="false">Me<span class="nav-cur"></span> ▾</button>
+        <div class="nav-menu">
+          <a href="#work" data-page="work">Work</a>
+          <a href="#creative" data-page="creative">Creative</a>
+          <a href="#about" data-page="about">About</a>
+          <a href="#hub" data-page="hub" id="nav-hub" hidden>My hub 🔒</a>
+        </div>
+      </div>
+      <div class="nav-group">
+        <button class="nav-group-btn" type="button" aria-haspopup="true" aria-expanded="false">Features<span class="nav-cur"></span> ▾</button>
+        <div class="nav-menu">
+          <a href="#todo" data-page="todo">To-do</a>
+          <a href="#events" data-page="events">Events</a>
+          <a href="#deadlines" data-page="deadlines" id="nav-deadlines" hidden>Deadlines 🔒</a>
+          <a href="#health" data-page="health">Health</a>
+          <a href="#theme" data-page="theme">Theme</a>
+        </div>
+      </div>
     </nav>
     <button class="btn small account-btn" id="account-btn" aria-haspopup="dialog"><span class="dot" id="save-dot"></span><span id="account-label">Guest</span></button>
   </div>

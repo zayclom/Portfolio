@@ -21,6 +21,21 @@ header .wrap { display: flex; align-items: center; gap: calc(var(--space-unit) *
 nav a { text-decoration: none; color: var(--color-text-muted); padding: var(--space-unit) calc(var(--space-unit) * 1.5); border-radius: var(--radius-button); font-weight: 500; }
 nav a:hover { color: var(--color-text); background: var(--color-surface); }
 nav a.active { color: var(--color-accent-text); background: var(--color-accent); }
+/* header menus (Me / Features) */
+#nav { display: flex; gap: var(--space-unit); }
+.nav-group { position: relative; }
+.nav-group-btn { background: none; border: none; font: inherit; font-weight: 500; color: var(--color-text-muted); cursor: pointer;
+  padding: var(--space-unit) calc(var(--space-unit) * 1.5); border-radius: var(--radius-button); white-space: nowrap; }
+.nav-group-btn:hover, .nav-group.open .nav-group-btn { color: var(--color-text); background: var(--color-surface); }
+.nav-group.has-active .nav-group-btn { color: var(--color-accent-text); background: var(--color-accent); }
+.nav-menu { display: none; position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; min-width: 170px; flex-direction: column; gap: 2px;
+  padding: calc(var(--space-unit) * .5); background: var(--color-surface); border: var(--border-width) solid var(--color-border); border-radius: var(--radius-card, 12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35); }
+.nav-group.open .nav-menu { display: flex; }
+@media (hover: hover) { .nav-group:hover .nav-menu { display: flex; } .nav-menu::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; } }
+.nav-menu a { display: block; white-space: nowrap; }
+.nav-menu a[hidden] { display: none; }
+.nav-group:last-child .nav-menu { left: auto; right: 0; }
 
 /* ---- buttons & inputs ---- */
 .btn { cursor: pointer; border: var(--border-width) solid var(--color-border); background: var(--color-surface-2); border-radius: var(--radius-button); padding: calc(var(--space-unit) * .75) calc(var(--space-unit) * 1.5); }
