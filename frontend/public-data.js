@@ -12,6 +12,7 @@ const ABOUT = {
   education: "DEC in Computer Science, Institut Teccart",
   languages: "French (TCF Canada certified), English (IELTS certified), Arabic",
   certifications: "Google Prompting Essentials, Google / Coursera (2026)",
+  certificationsUrl: "https://www.coursera.org/account/accomplishments/specialization/UJGXRSPRYKOG",
   interests: "Skateboarding, guitar, drawing, game dev",
   bio: [
     "I'm a young professional from Montreal who likes building solutions and solving problems. Whether it's software development, network configuration or troubleshooting, I care about work that is efficient, reliable and well done.",

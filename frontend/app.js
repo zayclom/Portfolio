@@ -85,8 +85,8 @@ function renderPublic() {
     return `<section class="cat"><h2 class="display">${esc(g)}</h2><div class="grid" style="margin-top:12px">${list.map(projectCard).join("")}</div></section>`;
   }).join("");
   $("#about-bio").innerHTML = ABOUT.bio.map(p => `<p style="margin-top:0">${esc(p)}</p>`).join("");
-  $("#about-facts").innerHTML = [["Location", ABOUT.location], ["Education", ABOUT.education], ["Languages", ABOUT.languages], ["Certifications", ABOUT.certifications], ["Interests", ABOUT.interests]]
-    .filter(([, v]) => v).map(([k, v]) => `<div style="margin-bottom:12px"><div class="muted" style="font-size:.8em;text-transform:uppercase;letter-spacing:1px">${k}</div><div>${esc(v)}</div></div>`).join("")
+  $("#about-facts").innerHTML = [["Location", ABOUT.location], ["Education", ABOUT.education], ["Languages", ABOUT.languages], ["Certifications", ABOUT.certifications, ABOUT.certificationsUrl], ["Interests", ABOUT.interests]]
+    .filter(([, v]) => v).map(([k, v, url]) => `<div style="margin-bottom:12px"><div class="muted" style="font-size:.8em;text-transform:uppercase;letter-spacing:1px">${k}</div><div>${esc(v)}${url ? ` <a href="${esc(url)}" target="_blank" rel="noopener">View certificate ↗</a>` : ""}</div></div>`).join("")
     + `<a class="btn primary" href="${esc(ABOUT.cv)}" download>Download CV</a>`;
   $("#about-skills").innerHTML = Object.entries(ABOUT.skills).map(([k, v]) =>
     `<div class="panel" style="margin:0"><h3>${esc(k)}</h3><div class="tags">${v.map(s => `<span class="tag">${esc(s)}</span>`).join("")}</div></div>`).join("");
