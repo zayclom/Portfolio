@@ -22,7 +22,7 @@ nav a { text-decoration: none; color: var(--color-text-muted); padding: var(--sp
 nav a:hover { color: var(--color-text); background: var(--color-surface); }
 nav a.active { color: var(--color-accent-text); background: var(--color-accent); }
 /* header menus (Me / Features) */
-#nav { display: flex; gap: var(--space-unit); }
+#nav, header nav#nav { display: flex; gap: var(--space-unit); overflow: visible; }
 .nav-group { position: relative; }
 .nav-group-btn { background: none; border: none; font: inherit; font-weight: 500; color: var(--color-text-muted); cursor: pointer;
   padding: var(--space-unit) calc(var(--space-unit) * 1.5); border-radius: var(--radius-button); white-space: nowrap; }
