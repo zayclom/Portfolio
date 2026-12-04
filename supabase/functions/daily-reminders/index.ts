@@ -81,7 +81,7 @@ function buildEmail(rows: Row[], today: string, isOwner: boolean) {
   const dueSoon = todos.filter((t) => t.due && daysBetween(today, t.due) <= 3).sort((a, b) => a.due.localeCompare(b.due));
   const high = todos.filter((t) => t.prio === "high" && !(t.due && daysBetween(today, t.due) <= 3));
   const tl: string[] = dueSoon.map((t) => `<b>${esc(t.text)}</b>: ${when(daysBetween(today, t.due))}`);
-  if (high.length) tl.push(`${high.length} high-priority task${high.length > 1 ? "s" : ""} open: ${high.slice(0, 3).map((t) => esc(String(t.text).replace(/https?:\/\/\S+/g, "").trim())).join("; ")}${high.length > 3 ? "…" : ""}`);
+  if (high.length) tl.push(`${high.length} high-priority task${high.length > 1 ? "s" : ""} open: ${high.slice(0, 3).map((t) => esc(String(t.text).replace(/https?:\/\/\S+/g, "").trim())).join("; ")}${high.length > 3 ? "..." : ""}`);
   if (tl.length) sections.push({ title: "To-do", lines: tl });
 
   // health
@@ -100,7 +100,7 @@ function buildEmail(rows: Row[], today: string, isOwner: boolean) {
   const subject = urgent ? `Your morning reminder: ${urgent} thing${urgent > 1 ? "s" : ""} to watch` : "Your morning reminder: all clear today";
   const html = `<div style="font-family:Arial,sans-serif;max-width:560px;color:#222">
     <h2 style="margin:0 0 4px">Good morning!</h2>
-    <p style="color:#666;margin:0 0 16px">${esc(today)}${urgent ? "" : " · Nothing due in the next 3 days."}</p>
+    <p style="color:#666;margin:0 0 16px">${esc(today)}${urgent ? "" : " &middot; Nothing due in the next 3 days."}</p>
     ${sections.map((s) => `<h3 style="margin:18px 0 6px">${s.title}</h3><ul style="padding-left:18px;margin:0">${s.lines.map((l) => `<li style="margin:4px 0">${l}</li>`).join("")}</ul>`).join("")}
     <p style="margin-top:22px"><a href="${SITE}#${isOwner ? "deadlines" : "todo"}" style="background:#e8336b;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none">Open my ${isOwner ? "deadlines" : "to-do list"}</a></p>
     <p style="color:#999;font-size:12px;margin-top:22px">You get this because you turned on "Email me a morning reminder" on ${esc(SITE)}. To stop: open the site, click your account button (top right) and untick it.</p></div>`;
