@@ -65,6 +65,45 @@ Open http://localhost:3000, click **Guest** (top right), type your email, click 
 ## 8. Publish
 Commit and push to `main`. The GitHub Action deploys `frontend/` to GitHub Pages in about a minute.
 
+## 9. Morning reminder emails (optional)
+Anyone with an account can tick **Email me a morning reminder** in their account menu. At 8 AM their time they get one email about their own data: to-dos due within 3 days or overdue, open high-priority to-dos, a health line from their tracker, and (for you only) your NPower deadlines. About 20 minutes, once.
+
+### 9a. The email sender (Brevo, free: 300 emails a day)
+1. Go to **https://www.brevo.com** and click **Sign up free**. Use your Gmail. You set the password and confirm the email yourself.
+2. Top right: your name → **Senders, Domains & Dedicated IPs** → **Senders** → **Add a sender**.
+   - From name: `zayc reminders`
+   - From email: your Gmail address
+   - Click **Save**, then open the confirmation email Brevo sends you and click the link.
+3. Top right: your name → **SMTP & API** → **API Keys** tab → **Generate a new API key**. Name it `portfolio-reminders`, click **Generate**, and copy the key (it starts with `xkeysib-`). Keep it secret.
+
+### 9b. The function on Supabase
+1. Supabase dashboard → left sidebar **Edge Functions** → **Deploy a new function** → **Via Editor**.
+2. Name it exactly `daily-reminders`.
+3. Delete the sample code, then open `supabase/functions/daily-reminders/index.ts` from this repo, copy **everything**, paste it in.
+4. Click **Deploy function**.
+5. Open the function → **Details** (or Settings) → turn **Enforce JWT verification** (Verify JWT) **off** → **Save**. The function protects itself with its own secret instead.
+6. Left sidebar **Edge Functions** → **Secrets** → add these three (**Add another**, then **Save**):
+   - `CRON_SECRET`: a long random text. Use the one in `Desktop\Important docs\portfolio-reminders-secret.txt`.
+   - `BREVO_API_KEY`: the `xkeysib-…` key from 9a.
+   - `MAIL_FROM`: the Gmail address you verified as a sender in 9a.
+
+### 9c. The hourly timer
+1. Left sidebar **SQL Editor** → **+ New query**.
+2. Open `supabase/reminders.sql`, copy everything, paste it in.
+3. Replace `PASTE-YOUR-CRON-SECRET-HERE` with the same `CRON_SECRET` text (keep the quotes). Only in the editor: never commit the real secret.
+4. Click **Run**.
+
+### 9d. Try it
+1. On the site, click your account button (top right) → tick **Email me a morning reminder**.
+2. To get one right now instead of waiting for 8 AM, run this in the SQL Editor (put your secret in):
+   ```sql
+   select net.http_post(
+     url := 'https://rkxaukaolfrrporuzvwd.supabase.co/functions/v1/daily-reminders?force=1&user=073a43a6-f3e6-4def-a65d-f89cb1194b39',
+     headers := jsonb_build_object('x-cron-secret', 'PASTE-YOUR-CRON-SECRET-HERE'));
+   ```
+   Then check your inbox (and the spam folder the first time: mark it "Not spam").
+3. If nothing arrives: `select status_code, content from net._http_response order by created desc limit 3;` shows the function's answer.
+
 ## Good to know
 - **Free tier pause:** Supabase pauses free projects after about a week with no visits. If the site says saves fail, open the Supabase dashboard and click **Restore project**.
 - **Sign-in emails:** the built-in email sender only allows a few emails per hour. That's fine for a portfolio. For more, add your own SMTP under Authentication → Emails.

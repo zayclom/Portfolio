@@ -339,10 +339,24 @@ $("#account-btn").addEventListener("click", () => {
   } else {
     b.innerHTML = `<h2 class="display" style="margin-bottom:12px">${Cloud.isOwner ? "Signed in as the owner" : "Signed in"}</h2>
       <p>${esc(u.email || "")}</p><p class="muted">Your data is saved in your account. Only you can read it.</p>
+      <div class="panel" style="margin:12px 0"><label class="row" style="gap:10px;align-items:flex-start;cursor:pointer">
+        <input type="checkbox" id="reminder-opt" style="margin-top:4px">
+        <span><b>Email me a morning reminder</b><br><span class="muted" style="font-size:.88em">At 8 AM your time: ${Cloud.isOwner ? "deadlines, " : ""}to-dos due soon or overdue, and a health tip from your tracker. Only about your own data. Untick to stop.</span></span></label>
+        <span class="muted" id="reminder-status" style="font-size:.85em"></span></div>
       ${!(window.SITE_CONFIG || {}).ownerId ? `<div class="notice"><b>Site owner setup:</b> your user id is<br><span class="mono" id="my-id">${esc(u.id)}</span> <button class="btn small" id="copy-id">Copy</button><br>Paste it into <span class="mono">config.js</span> (ownerId) and into step 2 of <span class="mono">supabase/schema.sql</span>.</div>` : ""}
       <div class="row" style="margin-top:16px"><button class="btn" id="signout">Sign out</button></div>`;
   }
   $("#account-dialog").showModal();
+  if (u && $("#reminder-opt")) Cloud.get("email-prefs", null).then(p => { $("#reminder-opt").checked = !!p?.reminders; });
+});
+// opt in/out of the morning email (read by the daily-reminders function on Supabase)
+$("#account-dialog").addEventListener("change", async e => {
+  if (e.target.id !== "reminder-opt") return;
+  const on = e.target.checked, tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "America/Toronto";
+  const prev = await Cloud.get("email-prefs", null) || {};
+  Cloud.set("email-prefs", { ...prev, reminders: on, tz, changed: new Date().toISOString() });
+  await Cloud.flushAll();
+  $("#reminder-status").textContent = on ? `On: you'll get it around 8 AM (${tz}).` : "Off: no more reminder emails.";
 });
 $("#account-dialog").addEventListener("submit", async e => {
   if (e.target.id !== "signin-form") return;
