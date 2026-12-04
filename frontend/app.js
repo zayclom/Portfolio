@@ -24,6 +24,7 @@ async function loadAll() {
   if (Cloud.isOwner) {
     S.calendar = await Cloud.get("calendar-events", null);
     S.deadlines = await Cloud.get("npower-deadlines", null);
+    S.mydl = await Cloud.get("personal-deadlines", null) || { items: [] };
     S.catalog = await Cloud.get("hub-catalog", null);
     S.hub = await Cloud.get("hub-notes", null) || { notes: {}, custom: [] };
     S.hub.notes ||= {}; S.hub.custom ||= [];
@@ -444,7 +445,9 @@ async function renderEvents() {
   }
   const cal = S.calendar || { events: [] };
   const now = Date.now();
-  const mine = (cal.events || []).filter(ev => (ev.end ? new Date(ev.allDay ? ev.end + "T00:00:00" : ev.end) : new Date(evDate(ev).getTime() + DAY)).getTime() > now)
+  // calendar events that are also one of my personal deadlines show on the Deadlines tab only
+  const asDeadline = new Set((S.mydl?.items || []).map(x => x.calId).filter(Boolean));
+  const mine = (cal.events || []).filter(ev => !asDeadline.has(ev.id)).filter(ev => (ev.end ? new Date(ev.allDay ? ev.end + "T00:00:00" : ev.end) : new Date(evDate(ev).getTime() + DAY)).getTime() > now)
     .sort((a, b) => evDate(a) - evDate(b));
   $("#events-intro").textContent = `Only you can see this. Everything coming up in your Google Calendar${cal.synced ? `, last synced ${new Date(cal.synced).toLocaleString(navigator.language || "en-CA", { dateStyle: "medium", timeStyle: "short" })}` : ""}.`;
   body.innerHTML = `<div class="toolbar"><a class="btn primary small" href="https://calendar.google.com/calendar/r/eventedit" target="_blank" rel="noopener">+ New event in Google Calendar</a>
@@ -456,19 +459,24 @@ async function renderEvents() {
 /* ================= DEADLINES (owner only) =================
    My NPower Carrière Express assignments, copied from Blackboard into my private
    "npower-deadlines" row: { synced, items: [{ id, title, course, due (ISO), link, type }] }.
-   Ticking one off is stored here too, in S.deadlines.done (ids). */
+   Ticking one off is stored here too, in S.deadlines.done (ids).
+   My own deadlines (not from Blackboard) live in a separate private row,
+   "personal-deadlines": { items: [{ id: "my-…", title, due, done }] }, so the sync never wipes them. */
 let dlFilter = "open";
 const saveDeadlines = () => Cloud.set("npower-deadlines", S.deadlines);
+const saveMyDeadlines = () => Cloud.set("personal-deadlines", S.mydl);
 function renderDeadlines() {
   if (!Cloud.isOwner) return;
   const D = S.deadlines || { items: [] }; D.done ||= [];
+  S.mydl ||= { items: [] };
+  const items = [...D.items, ...S.mydl.items.map(x => ({ ...x, course: "Personal", mine: true }))];
   const loc = navigator.language || "en-CA", now = Date.now();
-  $("#dl-intro").textContent = `Only you can see this. Assignments from NPower's Blackboard${D.synced ? `, last synced ${new Date(D.synced).toLocaleString(loc, { dateStyle: "medium", timeStyle: "short" })}` : ""}.`;
-  const isDone = (x) => D.done.includes(x.id);
-  const counts = { open: D.items.filter(x => !isDone(x)).length, done: D.items.filter(isDone).length, all: D.items.length };
+  $("#dl-intro").textContent = `Only you can see this. Your own deadlines plus assignments from NPower's Blackboard${D.synced ? ` (last synced ${new Date(D.synced).toLocaleString(loc, { dateStyle: "medium", timeStyle: "short" })})` : ""}.`;
+  const isDone = (x) => x.mine ? !!x.done : D.done.includes(x.id);
+  const counts = { open: items.filter(x => !isDone(x)).length, done: items.filter(isDone).length, all: items.length };
   $("#dl-filters").innerHTML = [["open", "To do"], ["done", "Done"], ["all", "All"]]
     .map(([k, l]) => `<button class="chip ${dlFilter === k ? "active" : ""}" data-dlf="${k}">${l}<span class="n">${counts[k]}</span></button>`).join("");
-  const list = D.items.filter(x => dlFilter === "all" || (dlFilter === "done" ? isDone(x) : !isDone(x)))
+  const list = items.filter(x => dlFilter === "all" || (dlFilter === "done" ? isDone(x) : !isDone(x)))
     .sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
   const row = (x) => {
     const due = x.due ? new Date(x.due) : null, days = due ? Math.ceil((due - now) / DAY) : null;
@@ -479,16 +487,36 @@ function renderDeadlines() {
       <input type="checkbox" ${isDone(x) ? "checked" : ""} data-dlact="toggle" aria-label="Done">
       <span class="txt"><span class="ev-title">${esc(x.title)}</span> ${rel}<br><span class="meta">${when}${x.course ? " · " + esc(x.course) : ""}${x.type ? " · " + esc(x.type) : ""}</span></span>
       ${x.link ? `<a class="btn ghost small" href="${esc(x.link)}" target="_blank" rel="noopener">Open ↗</a>` : ""}
+      ${x.mine ? `<button class="btn ghost small" data-dlact="del" aria-label="Delete">✕</button>` : ""}
     </li>`;
   };
-  $("#dl-body").innerHTML = `<div class="panel"><ul class="list">${list.map(row).join("") ||
-    `<li class="muted" style="justify-content:center;padding:24px">${D.items.length ? "Nothing here." : "No deadlines yet. Ask Claude to sync them from Blackboard."}</li>`}</ul></div>`;
+  const addForm = `<form id="dl-add" class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px">
+      <input id="dl-add-title" placeholder="Add my own deadline…" required style="flex:1;min-width:200px">
+      <input id="dl-add-due" type="datetime-local" required>
+      <button class="btn small" type="submit">Add</button></form>`;
+  $("#dl-body").innerHTML = `${addForm}<div class="panel"><ul class="list">${list.map(row).join("") ||
+    `<li class="muted" style="justify-content:center;padding:24px">${items.length ? "Nothing here." : "No deadlines yet."}</li>`}</ul></div>`;
 }
 $("#dl-filters").addEventListener("click", e => { const b = e.target.closest("[data-dlf]"); if (b) { dlFilter = b.dataset.dlf; renderDeadlines(); } });
+$("#dl-body").addEventListener("submit", e => {
+  if (e.target.id !== "dl-add") return; e.preventDefault();
+  const title = $("#dl-add-title").value.trim(), due = $("#dl-add-due").value;
+  if (!title || !due) return;
+  S.mydl ||= { items: [] };
+  S.mydl.items.push({ id: "my-" + Date.now().toString(36), title, due: new Date(due).toISOString(), done: false });
+  saveMyDeadlines(); renderDeadlines();
+});
 $("#dl-body").addEventListener("click", e => {
-  const cb = e.target.closest("[data-dlact=toggle]"); if (!cb || !S.deadlines) return;
-  const id = cb.closest("[data-dl]").dataset.dl, D = S.deadlines; D.done ||= [];
-  D.done = cb.checked ? [...new Set([...D.done, id])] : D.done.filter(x => x !== id);
+  const el = e.target.closest("[data-dlact]"); if (!el) return;
+  const id = el.closest("[data-dl]").dataset.dl;
+  if (id.startsWith("my-")) {
+    if (el.dataset.dlact === "del") { if (!confirm("Delete this deadline?")) return; S.mydl.items = S.mydl.items.filter(x => x.id !== id); }
+    else { const it = S.mydl.items.find(x => x.id === id); if (it) it.done = el.checked; }
+    saveMyDeadlines(); renderDeadlines(); return;
+  }
+  if (el.dataset.dlact !== "toggle" || !S.deadlines) return;
+  const D = S.deadlines; D.done ||= [];
+  D.done = el.checked ? [...new Set([...D.done, id])] : D.done.filter(x => x !== id);
   saveDeadlines(); renderDeadlines();
 });
 
