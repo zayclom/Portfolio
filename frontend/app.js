@@ -20,8 +20,9 @@ async function loadAll() {
   S.loaded = false;
   S.todos = await Cloud.get("todos", []) || [];
   S.theme = await Cloud.get("theme", {}) || {};
-  S.catalog = null; S.hub = { notes: {}, custom: [] }; S.thumbUrls = {};
+  S.catalog = null; S.hub = { notes: {}, custom: [] }; S.thumbUrls = {}; S.calendar = null;
   if (Cloud.isOwner) {
+    S.calendar = await Cloud.get("calendar-events", null);
     S.catalog = await Cloud.get("hub-catalog", null);
     S.hub = await Cloud.get("hub-notes", null) || { notes: {}, custom: [] };
     S.hub.notes ||= {}; S.hub.custom ||= [];
@@ -33,7 +34,7 @@ async function loadAll() {
 }
 
 /* ================= ROUTER ================= */
-const PAGES = ["work", "creative", "about", "todo", "health", "theme", "hub"];
+const PAGES = ["work", "creative", "about", "todo", "events", "health", "theme", "hub"];
 function route() {
   let [page, sub] = (location.hash.slice(1) || "work").split("/");
   if (!PAGES.includes(page) || (page === "hub" && !Cloud.isOwner)) page = "work";
@@ -42,6 +43,7 @@ function route() {
   document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el.id === "page-" + page));
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("active", a.dataset.page === page));
   if (page === "todo") renderTodos();
+  if (page === "events") renderEvents();
   if (page === "hub") renderHub();
   if (page === "health") loadHealthFrame();
 }
@@ -335,6 +337,83 @@ Cloud.onAuth(async () => {
   await loadAll();
   const f = $("#health-frame"); if (f.src) f.contentWindow?.location.reload();
 });
+
+/* ================= EVENTS =================
+   Owner: my Google Calendar events, copied into my private "calendar-events"
+   row by a daily sync ({ synced, events: [{ title, start, end, allDay, location, link }] }).
+   Everyone else: the most widely celebrated holidays of the next 12 months. */
+const DAY = 864e5;
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const nthWeekday = (y, m, wd, n) => { const d = new Date(y, m, 1); d.setDate(1 + (wd - d.getDay() + 7) % 7 + (n - 1) * 7); return d; };
+function easter(y) { // Anonymous Gregorian algorithm
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+    h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+  return new Date(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1);
+}
+// moon- and lunisolar-calendar holidays (Islamic dates are approximate: they depend on the moon sighting)
+const MOVING_HOLIDAYS = {
+  2026: [["2026-02-17", "Lunar New Year"], ["2026-02-18", "Ramadan begins", 1], ["2026-03-20", "Eid al-Fitr", 1], ["2026-05-27", "Eid al-Adha", 1], ["2026-11-08", "Diwali"], ["2026-12-04", "Hanukkah begins (at sundown)"]],
+  2027: [["2027-02-06", "Lunar New Year"], ["2027-02-08", "Ramadan begins", 1], ["2027-03-10", "Eid al-Fitr", 1], ["2027-05-16", "Eid al-Adha", 1], ["2027-10-29", "Diwali"], ["2027-12-24", "Hanukkah begins (at sundown)"]],
+  2028: [["2028-01-26", "Lunar New Year"], ["2028-01-28", "Ramadan begins", 1], ["2028-02-26", "Eid al-Fitr", 1], ["2028-05-05", "Eid al-Adha", 1], ["2028-10-17", "Diwali"], ["2028-12-12", "Hanukkah begins (at sundown)"]],
+};
+function holidaysFor(y) {
+  const e = easter(y), plus = (d, n) => new Date(d.getTime() + n * DAY);
+  const victoria = new Date(y, 4, 24); victoria.setDate(24 - ((victoria.getDay() + 6) % 7)); // Monday on or before May 24
+  const list = [
+    [new Date(y, 0, 1), "New Year's Day"], [new Date(y, 1, 14), "Valentine's Day"], [new Date(y, 2, 17), "St. Patrick's Day"],
+    [plus(e, -2), "Good Friday"], [e, "Easter"], [plus(e, 1), "Easter Monday"],
+    [nthWeekday(y, 4, 0, 2), "Mother's Day"], [victoria, "Victoria Day / Journée nationale des patriotes"], [nthWeekday(y, 5, 0, 3), "Father's Day"],
+    [new Date(y, 5, 24), "Fête nationale du Québec (Saint-Jean)"], [new Date(y, 6, 1), "Canada Day"], [nthWeekday(y, 8, 1, 1), "Labour Day"],
+    [nthWeekday(y, 9, 1, 2), "Thanksgiving (Canada)"], [new Date(y, 9, 31), "Halloween"], [new Date(y, 10, 11), "Remembrance Day"],
+    [new Date(y, 11, 24), "Christmas Eve"], [new Date(y, 11, 25), "Christmas"], [new Date(y, 11, 26), "Boxing Day"], [new Date(y, 11, 31), "New Year's Eve"],
+  ].map(([d, title]) => ({ start: ymd(d), title, allDay: true }));
+  (MOVING_HOLIDAYS[y] || []).forEach(([start, title, approx]) => list.push({ start, title, allDay: true, approx: !!approx }));
+  return list;
+}
+function upcomingHolidays() {
+  const today = ymd(new Date()), until = ymd(new Date(Date.now() + 365 * DAY)), y = new Date().getFullYear();
+  return [...holidaysFor(y), ...holidaysFor(y + 1)].filter(h => h.start >= today && h.start <= until).sort((a, b) => a.start.localeCompare(b.start));
+}
+const evDate = (ev) => ev.allDay ? new Date(ev.start + "T00:00:00") : new Date(ev.start);
+function eventRow(ev, kind) {
+  const d = evDate(ev), loc = navigator.language || "en-CA";
+  const when = ev.allDay ? "All day" : `${d.toLocaleTimeString(loc, { hour: "numeric", minute: "2-digit" })}${ev.end ? " – " + new Date(ev.end).toLocaleTimeString(loc, { hour: "numeric", minute: "2-digit" }) : ""}`;
+  const soon = Math.ceil((new Date(ymd(d) + "T00:00:00") - new Date(ymd(new Date()) + "T00:00:00")) / DAY);
+  const rel = soon === 0 ? "Today" : soon === 1 ? "Tomorrow" : `in ${soon} days`;
+  return `<li class="ev-row ${kind}">
+    <div class="ev-date"><b>${d.getDate()}</b><span>${d.toLocaleDateString(loc, { weekday: "short" })}</span></div>
+    <div class="txt"><div class="ev-title">${esc(ev.title || "(no title)")}${ev.approx ? ` <span class="meta">(approx.)</span>` : ""}</div>
+      <div class="meta">${when} · ${rel}${ev.location ? ` · ${isWeb(ev.location) ? `<a href="${esc(ev.location)}" target="_blank" rel="noopener">Join ↗</a>` : esc(ev.location)}` : ""}</div></div>
+    ${ev.link ? `<a class="btn ghost small" href="${esc(ev.link)}" target="_blank" rel="noopener">Open ↗</a>` : ""}
+  </li>`;
+}
+function monthGroups(list, kind) {
+  const loc = navigator.language || "en-CA"; let html = "", cur = "";
+  for (const ev of list) {
+    const m = evDate(ev).toLocaleDateString(loc, { month: "long", year: "numeric" });
+    if (m !== cur) { html += `${cur ? "</ul>" : ""}<h3 class="ev-month">${m}</h3><ul class="list">`; cur = m; }
+    html += eventRow(ev, kind);
+  }
+  return html ? html + "</ul>" : "";
+}
+async function renderEvents() {
+  const body = $("#events-body"), owner = Cloud.isOwner;
+  $("#events-title").textContent = owner ? "Events & rendez-vous" : "Holidays & festivals";
+  if (!owner) {
+    $("#events-intro").textContent = "The most widely celebrated holidays and festivals of the next 12 months.";
+    body.innerHTML = `<div class="panel">${monthGroups(upcomingHolidays(), "holiday")}</div>`;
+    return;
+  }
+  const cal = S.calendar || { events: [] };
+  const now = Date.now();
+  const mine = (cal.events || []).filter(ev => (ev.end ? new Date(ev.allDay ? ev.end + "T00:00:00" : ev.end) : new Date(evDate(ev).getTime() + DAY)).getTime() > now)
+    .sort((a, b) => evDate(a) - evDate(b));
+  $("#events-intro").textContent = `Only you can see this. Everything coming up in your Google Calendar${cal.synced ? `, last synced ${new Date(cal.synced).toLocaleString(navigator.language || "en-CA", { dateStyle: "medium", timeStyle: "short" })}` : ""}.`;
+  body.innerHTML = `<div class="toolbar"><a class="btn primary small" href="https://calendar.google.com/calendar/r/eventedit" target="_blank" rel="noopener">+ New event in Google Calendar</a>
+      <a class="btn ghost small" href="https://calendar.google.com/calendar/r" target="_blank" rel="noopener">Open Google Calendar ↗</a></div>
+    <div class="panel">${monthGroups(mine, "mine") || `<p class="muted">Nothing coming up.</p>`}</div>
+    <details class="panel ev-holidays"><summary><h3 style="display:inline">Holidays & festivals</h3></summary>${monthGroups(upcomingHolidays(), "holiday")}</details>`;
+}
 
 /* ================= TODOS (everyone) ================= */
 let todoFilter = "open";

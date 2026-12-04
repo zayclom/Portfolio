@@ -146,6 +146,16 @@ section.cat > p { margin: 4px 0 calc(var(--space-unit) * 2); }
 .list .meta { font-size: .78em; color: var(--color-text-muted); }
 .prio { font-size: .72em; border-radius: var(--radius-pill); padding: 0 8px; border: var(--border-width) solid currentColor; }
 .prio.high { color: var(--color-accent); } .prio.med { color: var(--color-warning); } .prio.low { color: var(--color-text-muted); }
+/* events page */
+.ev-month { margin: calc(var(--space-unit) * 2) 0 calc(var(--space-unit) * .5); font-size: 1em; color: var(--color-text-muted); text-transform: capitalize; }
+.ev-month:first-child { margin-top: 0; }
+.ev-date { width: 3.2em; text-align: center; line-height: 1.1; flex: none; }
+.ev-date b { display: block; font-size: 1.4em; }
+.ev-date span { font-size: .75em; color: var(--color-text-muted); text-transform: uppercase; }
+.ev-row.mine .ev-date b { color: var(--color-accent); }
+.ev-title { font-weight: 600; }
+.ev-holidays { margin-top: calc(var(--space-unit) * 2); }
+.ev-holidays summary { cursor: pointer; }
 /* to-do category sections */
 .list li.cat-head { border-bottom: none; padding-top: calc(var(--space-unit) * 2); gap: var(--space-unit); }
 .list li.cat-head:first-child { padding-top: 0; }
