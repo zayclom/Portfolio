@@ -20,9 +20,10 @@ async function loadAll() {
   S.loaded = false;
   S.todos = await Cloud.get("todos", []) || [];
   S.theme = await Cloud.get("theme", {}) || {};
-  S.catalog = null; S.hub = { notes: {}, custom: [] }; S.thumbUrls = {}; S.calendar = null;
+  S.catalog = null; S.hub = { notes: {}, custom: [] }; S.thumbUrls = {}; S.calendar = null; S.deadlines = null;
   if (Cloud.isOwner) {
     S.calendar = await Cloud.get("calendar-events", null);
+    S.deadlines = await Cloud.get("npower-deadlines", null);
     S.catalog = await Cloud.get("hub-catalog", null);
     S.hub = await Cloud.get("hub-notes", null) || { notes: {}, custom: [] };
     S.hub.notes ||= {}; S.hub.custom ||= [];
@@ -34,16 +35,17 @@ async function loadAll() {
 }
 
 /* ================= ROUTER ================= */
-const PAGES = ["work", "creative", "about", "todo", "events", "health", "theme", "hub"];
+const PAGES = ["work", "creative", "about", "todo", "events", "deadlines", "health", "theme", "hub"];
 function route() {
   let [page, sub] = (location.hash.slice(1) || "work").split("/");
-  if (!PAGES.includes(page) || (page === "hub" && !Cloud.isOwner)) page = "work";
+  if (!PAGES.includes(page) || ((page === "hub" || page === "deadlines") && !Cloud.isOwner)) page = "work";
   if (page === "hub") activeCat = (S.catalog?.categories || []).some(c => c.id === sub) ? sub : "all";
   if (page === "creative") { creativeCat = ASSET_CATEGORIES.some(c => c.id === sub) ? sub : "all"; renderCreative(); }
   document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el.id === "page-" + page));
   document.querySelectorAll("nav a").forEach(a => a.classList.toggle("active", a.dataset.page === page));
   if (page === "todo") renderTodos();
   if (page === "events") renderEvents();
+  if (page === "deadlines") renderDeadlines();
   if (page === "hub") renderHub();
   if (page === "health") loadHealthFrame();
 }
@@ -300,6 +302,7 @@ function renderAccount() {
   $("#account-label").textContent = u ? (Cloud.isOwner ? "Me" : (u.email || "Account").split("@")[0]) : "Guest";
   $("#save-dot").className = "dot" + (u ? " cloud" : "");
   $("#nav-hub").hidden = !Cloud.isOwner;
+  $("#nav-deadlines").hidden = !Cloud.isOwner;
 }
 Cloud.onStatus(s => { const d = $("#save-dot"); d.className = "dot " + (s === "saving" ? "saving" : s === "error" ? "error" : Cloud.user ? "cloud" : ""); if (s === "error") toast("A change didn't save. Check your connection."); });
 $("#account-btn").addEventListener("click", () => {
@@ -415,6 +418,45 @@ async function renderEvents() {
     <div class="panel">${monthGroups(mine, "mine") || `<p class="muted">Nothing coming up.</p>`}</div>
     <details class="panel ev-holidays"><summary><h3 style="display:inline">Holidays & festivals</h3></summary>${monthGroups(upcomingHolidays(), "holiday")}</details>`;
 }
+
+/* ================= DEADLINES (owner only) =================
+   My NPower Carrière Express assignments, copied from Blackboard into my private
+   "npower-deadlines" row: { synced, items: [{ id, title, course, due (ISO), link, type }] }.
+   Ticking one off is stored here too, in S.deadlines.done (ids). */
+let dlFilter = "open";
+const saveDeadlines = () => Cloud.set("npower-deadlines", S.deadlines);
+function renderDeadlines() {
+  if (!Cloud.isOwner) return;
+  const D = S.deadlines || { items: [] }; D.done ||= [];
+  const loc = navigator.language || "en-CA", now = Date.now();
+  $("#dl-intro").textContent = `Only you can see this. Assignments from NPower's Blackboard${D.synced ? `, last synced ${new Date(D.synced).toLocaleString(loc, { dateStyle: "medium", timeStyle: "short" })}` : ""}.`;
+  const isDone = (x) => D.done.includes(x.id);
+  const counts = { open: D.items.filter(x => !isDone(x)).length, done: D.items.filter(isDone).length, all: D.items.length };
+  $("#dl-filters").innerHTML = [["open", "To do"], ["done", "Done"], ["all", "All"]]
+    .map(([k, l]) => `<button class="chip ${dlFilter === k ? "active" : ""}" data-dlf="${k}">${l}<span class="n">${counts[k]}</span></button>`).join("");
+  const list = D.items.filter(x => dlFilter === "all" || (dlFilter === "done" ? isDone(x) : !isDone(x)))
+    .sort((a, b) => (a.due || "9999").localeCompare(b.due || "9999"));
+  const row = (x) => {
+    const due = x.due ? new Date(x.due) : null, days = due ? Math.ceil((due - now) / DAY) : null;
+    const late = due && due < now && !isDone(x);
+    const when = !due ? "No due date" : `${due.toLocaleDateString(loc, { weekday: "short", month: "short", day: "numeric" })}, ${due.toLocaleTimeString(loc, { hour: "numeric", minute: "2-digit" })}`;
+    const rel = !due ? "" : late ? `<span class="prio high">Late</span>` : days <= 0 ? `<span class="prio high">Due today</span>` : days === 1 ? `<span class="prio high">Tomorrow</span>` : days <= 3 ? `<span class="prio med">in ${days} days</span>` : `<span class="meta">in ${days} days</span>`;
+    return `<li class="${isDone(x) ? "done" : ""}" data-dl="${esc(x.id)}">
+      <input type="checkbox" ${isDone(x) ? "checked" : ""} data-dlact="toggle" aria-label="Done">
+      <span class="txt"><span class="ev-title">${esc(x.title)}</span> ${rel}<br><span class="meta">${when}${x.course ? " · " + esc(x.course) : ""}${x.type ? " · " + esc(x.type) : ""}</span></span>
+      ${x.link ? `<a class="btn ghost small" href="${esc(x.link)}" target="_blank" rel="noopener">Open ↗</a>` : ""}
+    </li>`;
+  };
+  $("#dl-body").innerHTML = `<div class="panel"><ul class="list">${list.map(row).join("") ||
+    `<li class="muted" style="justify-content:center;padding:24px">${D.items.length ? "Nothing here." : "No deadlines yet. Ask Claude to sync them from Blackboard."}</li>`}</ul></div>`;
+}
+$("#dl-filters").addEventListener("click", e => { const b = e.target.closest("[data-dlf]"); if (b) { dlFilter = b.dataset.dlf; renderDeadlines(); } });
+$("#dl-body").addEventListener("click", e => {
+  const cb = e.target.closest("[data-dlact=toggle]"); if (!cb || !S.deadlines) return;
+  const id = cb.closest("[data-dl]").dataset.dl, D = S.deadlines; D.done ||= [];
+  D.done = cb.checked ? [...new Set([...D.done, id])] : D.done.filter(x => x !== id);
+  saveDeadlines(); renderDeadlines();
+});
 
 /* ================= TODOS (everyone) ================= */
 let todoFilter = "open";

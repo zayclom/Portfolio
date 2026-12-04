@@ -23,6 +23,7 @@
       <a href="#events" data-page="events">Events</a>
       <a href="#health" data-page="health">Health</a>
       <a href="#theme" data-page="theme">Theme</a>
+      <a href="#deadlines" data-page="deadlines" id="nav-deadlines" hidden>Deadlines</a>
       <a href="#hub" data-page="hub" id="nav-hub" hidden>My hub</a>
     </nav>
     <button class="btn small account-btn" id="account-btn" aria-haspopup="dialog"><span class="dot" id="save-dot"></span><span id="account-label">Guest</span></button>
@@ -104,6 +105,15 @@
     <div class="hero"><h1 class="display" id="events-title">Events</h1>
       <p class="muted" id="events-intro"></p></div>
     <div id="events-body"></div>
+  </div>
+
+  <!-- ================= DEADLINES (owner only: NPower Blackboard assignments) ================= -->
+  <div class="page" id="page-deadlines">
+    <div class="hero"><h1 class="display">Deadlines</h1>
+      <p class="muted" id="dl-intro"></p></div>
+    <div class="toolbar"><div class="chips" id="dl-filters" style="margin:0"></div><span style="flex:1"></span>
+      <a class="btn ghost small" href="https://npowercanada.blackboard.com/ultra/calendar" target="_blank" rel="noopener">Open Blackboard ↗</a></div>
+    <div id="dl-body"></div>
   </div>
 
   <div class="page" id="page-health">
