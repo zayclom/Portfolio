@@ -383,11 +383,34 @@ const ASSETS = [
   "cat": "3d",
   "name": "Ahuntsic",
   "type": "Blender (.blend) environment",
-  "desc": "Environment blockout based on the Ahuntsic area of Montreal, the start of the open-world map.",
+  "desc": "Environment blockout based on the Ahuntsic area of Montreal, the start of the open-world map: the street layout as a foundation, with the skate spot's ledges, ramps and banks blocked out on top.",
   "tags": [
-   "Environment"
+   "Environment",
+   "Portfolio renders"
   ],
-  "thumb": "img/assets/ahuntsic.jpg"
+  "thumb": "img/assets/render_ahuntsic.jpg",
+  "gallery": [
+   {
+    "name": "Clay",
+    "thumb": "img/assets/g/render_ahuntsic_clay.jpg"
+   },
+   {
+    "name": "3/4 view",
+    "thumb": "img/assets/g/render_ahuntsic_34.jpg"
+   },
+   {
+    "name": "Side",
+    "thumb": "img/assets/g/render_ahuntsic_side.jpg"
+   },
+   {
+    "name": "Front",
+    "thumb": "img/assets/g/render_ahuntsic_front.jpg"
+   },
+   {
+    "name": "Wireframe",
+    "thumb": "img/assets/g/render_ahuntsic_wire.jpg"
+   }
+  ]
  },
  {
   "id": "skateboard",
