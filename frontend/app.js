@@ -187,7 +187,8 @@ const ownerCreative = () => Cloud.isOwner && S.catalog && !viewAsVisitor;
 function creativeData() {
   if (!ownerCreative()) return { cats: ASSET_CATEGORIES, items: ASSETS };
   const pub = Object.fromEntries(ASSETS.map(a => [a.id, a]));
-  const items = hubItems().map(i => ({ ...i, thumb: pub[i.id]?.thumb || thumbSrc(i), media: pub[i.id]?.media, private: !PUBLIC_IDS.has(i.id) }));
+  const items = hubItems().map(i => ({ ...i, thumb: pub[i.id]?.thumb || thumbSrc(i), media: pub[i.id]?.media, private: !PUBLIC_IDS.has(i.id),
+    gallery: i.gallery?.length ? i.gallery.map(g => ({ ...g, thumb: S.thumbUrls[g.thumb] })) : pub[i.id]?.gallery }));
   return { cats: S.catalog.categories, items };
 }
 function renderCreativeBar() {
@@ -574,7 +575,10 @@ const hubItem = (id) => hubItems().find(i => i.id === id);
 const noteOf = (id) => (S.hub.notes[id] ||= { notes: "", opinion: "", rating: 0, improve: [] });
 const hasNotes = (id) => { const n = S.hub.notes[id]; return !!n && (n.notes || n.opinion || n.rating || n.improve?.length); };
 const openImprove = (id) => (S.hub.notes[id]?.improve || []).filter(x => !x.done).length;
-const thumbSrc = (i) => i.thumb ? S.thumbUrls[i.thumb] : null;
+// the public site's image wins when it has one (e.g. the Blender portfolio renders), else my private upload
+const publicAsset = (id) => ASSETS.find(a => a.id === id);
+const thumbSrc = (i) => publicAsset(i.id)?.thumb || (i.thumb ? S.thumbUrls[i.thumb] : null);
+const hubGallery = (i) => i.gallery?.length ? { list: i.gallery, src: g => S.thumbUrls[g.thumb] } : { list: publicAsset(i.id)?.gallery || [], src: g => g.thumb };
 const ICONS = { all: "▦", game: "🎮", "3d": "🧊", art: "🎨", anim: "🎞", audio: "🎸", video: "📹", web: "💻", write: "✍" };
 const SHELF_SIZE = 6;
 
@@ -668,7 +672,7 @@ function renderHubDrawer() {
     ${src ? `<div class="media"><img src="${esc(src)}" alt="Preview of ${esc(i.name)}"></div>` : ""}
     <p>${esc(i.desc)}</p>
     <div class="row" style="margin-bottom:16px">${(i.tags || []).map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
-    ${galleryHtml(i.gallery, g => S.thumbUrls[g.thumb])}
+    ${(({ list, src }) => galleryHtml(list, src))(hubGallery(i))}
     <div class="panel"><h3>${isWeb(i.path) ? "Link" : "File location (on my PC)"}</h3>
       <div class="pathbox"><span class="mono">${esc(winPath(i.path))}</span><button class="btn small" data-act="copy">Copy</button>
         ${isWeb(i.path) ? `<a class="btn small" href="${esc(i.path)}" target="_blank" rel="noopener">Open</a>` : ""}</div>
