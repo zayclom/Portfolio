@@ -25,6 +25,7 @@ async function loadAll() {
     S.calendar = await Cloud.get("calendar-events", null);
     S.deadlines = await Cloud.get("npower-deadlines", null);
     S.mydl = await Cloud.get("personal-deadlines", null) || { items: [] };
+    S.iv = await Cloud.get("interview-practice", null) || { answers: {}, drafts: {} };
     S.catalog = await Cloud.get("hub-catalog", null);
     S.hub = await Cloud.get("hub-notes", null) || { notes: {}, custom: [] };
     S.hub.notes ||= {}; S.hub.custom ||= [];
@@ -36,10 +37,10 @@ async function loadAll() {
 }
 
 /* ================= ROUTER ================= */
-const PAGES = ["work", "creative", "about", "todo", "events", "deadlines", "health", "theme", "hub"];
+const PAGES = ["work", "creative", "about", "todo", "events", "deadlines", "interview", "health", "theme", "hub"];
 function route() {
   let [page, sub] = (location.hash.slice(1) || "work").split("/");
-  if (!PAGES.includes(page) || ((page === "hub" || page === "deadlines") && !Cloud.isOwner)) page = "work";
+  if (!PAGES.includes(page) || (["hub", "deadlines", "interview"].includes(page) && !Cloud.isOwner)) page = "work";
   if (page === "hub") activeCat = (S.catalog?.categories || []).some(c => c.id === sub) ? sub : "all";
   if (page === "creative") { creativeCat = ASSET_CATEGORIES.some(c => c.id === sub) ? sub : "all"; renderCreative(); }
   document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el.id === "page-" + page));
@@ -54,6 +55,7 @@ function route() {
   if (page === "todo") renderTodos();
   if (page === "events") renderEvents();
   if (page === "deadlines") renderDeadlines();
+  if (page === "interview") { ivQid = sub || null; renderInterview(); }
   if (page === "hub") renderHub();
   if (page === "health") loadHealthFrame();
 }
@@ -324,6 +326,7 @@ function renderAccount() {
   $("#save-dot").className = "dot" + (u ? " cloud" : "");
   $("#nav-hub").hidden = !Cloud.isOwner;
   $("#nav-deadlines").hidden = !Cloud.isOwner;
+  $("#nav-interview").hidden = !Cloud.isOwner;
 }
 Cloud.onStatus(s => { const d = $("#save-dot"); d.className = "dot " + (s === "saving" ? "saving" : s === "error" ? "error" : Cloud.user ? "cloud" : ""); if (s === "error") toast("A change didn't save. Check your connection."); });
 $("#account-btn").addEventListener("click", () => {
@@ -518,6 +521,206 @@ $("#dl-body").addEventListener("click", e => {
   const D = S.deadlines; D.done ||= [];
   D.done = el.checked ? [...new Set([...D.done, id])] : D.done.filter(x => x !== id);
   saveDeadlines(); renderDeadlines();
+});
+
+/* ================= INTERVIEW PRACTICE (owner only) =================
+   Questions come from interview-data.js (loaded the first time I open the tab).
+   My answers live in my private row "interview-practice":
+     { answers: { [questionId]: [{ text, at, score }] (newest first, max 10) },
+       drafts:  { [questionId]: "text I haven't evaluated yet" } }
+   Scoring is done right here in the browser with a rubric (no AI, nothing sent
+   anywhere): key points covered, structure (STAR / steps), length, specifics,
+   and a few red flags. It's a coach, not a judge: use it to find gaps. */
+let ivQid = null, ivCat = "all", ivFilter = "all", ivResult = null, ivTimer = null, ivStart = 0;
+const saveIv = () => Cloud.set("interview-practice", S.iv);
+function loadInterviewData() {
+  if (window.INTERVIEW_QUESTIONS) return Promise.resolve();
+  return loadInterviewData.p ||= new Promise((ok, fail) => {
+    const sc = document.createElement("script"); sc.src = "interview-data.js"; sc.onload = ok; sc.onerror = fail; document.head.appendChild(sc);
+  });
+}
+const ivNorm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[’‘]/g, "'");
+function ivHas(norm, kw) {
+  const k = ivNorm(kw).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  // short keywords ("ad", "ip", "53") must be a whole word; longer ones can be a word start ("troubleshoot" → "troubleshooting")
+  const short = kw.length <= 3;
+  return new RegExp(`(^|[^a-z0-9])${k}${short ? "($|[^a-z0-9])" : ""}`).test(norm);
+}
+const ivCount = (norm, list) => list.reduce((n, w) => n + (ivHas(norm, w) ? 1 : 0), 0);
+
+function ivEvaluate(q, text) {
+  const norm = ivNorm(text), words = (text.trim().match(/\S+/g) || []).length;
+  const fb = [];   // { kind: "good" | "fix", msg }
+  // 1) key points: 6 pts
+  const covered = q.points.map(p => p.kw.some(k => ivHas(norm, k)));
+  const nCov = covered.filter(Boolean).length;
+  const content = 6 * nCov / q.points.length;
+  // 2) structure: 2 pts
+  let structure = 0;
+  if (q.type === "behavioral") {
+    const sit = ivCount(norm, ["when i", "once", "one time", "last year", "at subtech", "during", "in my", "une fois", "quand j", "lorsque", "pendant", "chez subtech", "l'annee derniere", "a customer", "un client"]) > 0;
+    const act = (norm.match(/(^|[^a-z])(i|j'ai|je)\s/g) || []).length >= 3;
+    const res = ivCount(norm, ["result", "in the end", "finally", "so the", "as a result", "learned", "thanks to", "resultat", "finalement", "au final", "grace a", "j'ai appris", "satisf", "thanked", "remerci"]) > 0 || /\d/.test(norm);
+    structure = (sit + act + res) * 2 / 3;
+    fb.push(sit ? { kind: "good", msg: "You set the scene (Situation)." } : { kind: "fix", msg: "Start with the Situation: when, where, who. (\"At Subtech, a customer came in…\")" });
+    fb.push(act ? { kind: "good", msg: "You said what YOU did (Action)." } : { kind: "fix", msg: "Say what you personally did, with \"I…\" sentences (Action)." });
+    fb.push(res ? { kind: "good", msg: "You gave a Result." } : { kind: "fix", msg: "End with the Result: how it turned out, ideally a number, or what you learned." });
+    const we = (norm.match(/(^|[^a-z])(we|on|nous)\s/g) || []).length, i = (norm.match(/(^|[^a-z])(i|je|j')\s?/g) || []).length;
+    if (we > i) fb.push({ kind: "fix", msg: "You say \"we\" more than \"I\". Interviewers want YOUR part." });
+  } else if (q.type === "technical") {
+    const seq = ivCount(norm, ["first", "then", "next", "after that", "finally", "step", "start by", "d'abord", "ensuite", "puis", "apres", "enfin", "etape", "je commence"]) >= 2 || /(^|\n)\s*(\d+[.)]|-|•)/.test(text);
+    const close = ivCount(norm, ["verify", "confirm", "document", "ticket", "escalat", "follow up", "verifi", "confirme", "documente", "suivi", "user"]) > 0;
+    structure = (seq + close) * 1;
+    fb.push(seq ? { kind: "good", msg: "Clear order of steps." } : { kind: "fix", msg: "Give your steps in order (first… then… finally…) so they hear a method." });
+    fb.push(close ? { kind: "good", msg: "You close the loop (verify / document / escalate)." } : { kind: "fix", msg: "Finish with: verify it works for the user, document the ticket, escalate if needed." });
+  } else {
+    const ex = ivCount(norm, ["for example", "for instance", "when i", "at subtech", "in my", "par exemple", "quand j", "chez subtech", "dans mon", "like when"]) > 0;
+    const them = ivCount(norm, ["you", "your", "this role", "this position", "the team", "vous", "votre", "ce poste", "l'equipe"]) > 0;
+    structure = (ex + them) * 1;
+    fb.push(ex ? { kind: "good", msg: "You backed it with an example." } : { kind: "fix", msg: "Add one short real example as proof." });
+    fb.push(them ? { kind: "good", msg: "You tied it back to them / the role." } : { kind: "fix", msg: "Connect your answer to this company or role." });
+  }
+  // 3) length: 1.5 pts
+  const [lo, hi] = q.type === "behavioral" ? [110, 300] : q.type === "technical" ? [60, 260] : [45, 220];
+  let length = 1.5;
+  if (words < lo * 0.4) { length = 0; fb.push({ kind: "fix", msg: `Very short (${words} words). Aim for ${lo}–${hi}.` }); }
+  else if (words < lo) { length = 0.75; fb.push({ kind: "fix", msg: `A bit short (${words} words). Aim for ${lo}–${hi}.` }); }
+  else if (words > hi * 1.5) { length = 0.5; fb.push({ kind: "fix", msg: `Too long (${words} words). Spoken, that's over ${Math.round(words / 140)} minutes. Cut to ${hi} words.` }); }
+  else if (words > hi) { length = 1; fb.push({ kind: "fix", msg: `Slightly long (${words} words). Tighten it.` }); }
+  // 4) specifics: 0.5 pt
+  const specific = /\d/.test(text) || /\b(ipconfig|ping|nslookup|active directory|intune|entra|outlook|teams|servicenow|jira|powershell|windows|subtech|teccart|npower)\b/i.test(text);
+  if (!specific) fb.push({ kind: "fix", msg: "Add something concrete: a number, a tool, a place." });
+  // 5) red flags
+  let pen = 0;
+  const fillers = ivCount(norm, ["um", "uh", "like,", "basically", "kinda", "euh", "genre", "tse", "en fait,"]);
+  if (fillers) { pen += 0.5; fb.push({ kind: "fix", msg: "Remove filler words (um, like, basically, euh, genre)." }); }
+  if (ivCount(norm, ["hate", "stupid", "boring", "my old boss", "my last boss", "lazy", "deteste", "nul", "ennuyant", "mon ancien patron"])) { pen += 1; fb.push({ kind: "fix", msg: "Avoid negative words about people or past jobs." }); }
+  if (q.id === "weakness" && ivCount(norm, ["perfectionist", "perfectionniste", "work too hard", "travaille trop", "care too much"])) { pen += 1; fb.push({ kind: "fix", msg: "\"Perfectionist\" sounds rehearsed. Use a real weakness + what you're doing about it." }); }
+  if (ivCount(norm, ["i don't know", "je ne sais pas", "no idea", "aucune idee"]) && !ivCount(norm, ["find out", "check", "research", "verif", "chercher", "ask", "demander"])) { pen += 0.5; fb.push({ kind: "fix", msg: "If you don't know, say how you'd find out." }); }
+  const score = Math.max(0, Math.min(10, Math.round((content + structure + length + (specific ? 0.5 : 0) - pen) * 2) / 2));
+  const verdict = score >= 8 ? "Strong" : score >= 6 ? "Good" : score >= 4 ? "Needs work" : "Weak";
+  return { score, verdict, words, covered, fb, parts: { content, structure, length } };
+}
+
+const ivBest = (id) => { const a = S.iv?.answers?.[id]; return a && a.length ? Math.max(...a.map(x => x.score)) : null; };
+const ivScoreClass = (s) => s == null ? "" : s >= 8 ? "good" : s >= 6 ? "ok" : "low";
+function ivPickNext(excludeId) {
+  const Q = window.INTERVIEW_QUESTIONS.filter(q => q.id !== excludeId && (ivCat === "all" || q.cat === ivCat));
+  const fresh = Q.filter(q => ivBest(q.id) == null);
+  const pool = fresh.length ? fresh : Q.filter(q => ivBest(q.id) < 8).length ? Q.filter(q => ivBest(q.id) < 8) : Q;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+async function renderInterview() {
+  if (!Cloud.isOwner) return;
+  const body = $("#iv-body");
+  if (!window.INTERVIEW_QUESTIONS) {
+    body.innerHTML = `<div class="panel muted">Loading questions…</div>`;
+    try { await loadInterviewData(); } catch (e) { body.innerHTML = `<div class="panel">Couldn't load the questions. Refresh the page.</div>`; return; }
+  }
+  S.iv ||= { answers: {}, drafts: {} }; S.iv.answers ||= {}; S.iv.drafts ||= {};
+  clearInterval(ivTimer);
+  const q = ivQid && window.INTERVIEW_QUESTIONS.find(x => x.id === ivQid);
+  q ? ivRenderQuestion(q) : ivRenderList();
+}
+
+function ivRenderList() {
+  const Q = window.INTERVIEW_QUESTIONS, C = window.INTERVIEW_CATS;
+  const answered = Q.filter(q => ivBest(q.id) != null), bests = answered.map(q => ivBest(q.id));
+  const avg = bests.length ? (bests.reduce((a, b) => a + b, 0) / bests.length).toFixed(1) : "–";
+  const strong = bests.filter(b => b >= 8).length;
+  const count = (c) => Q.filter(q => c === "all" || q.cat === c).length;
+  const shown = Q.filter(q => (ivCat === "all" || q.cat === ivCat) &&
+    (ivFilter === "all" || (ivFilter === "todo" ? ivBest(q.id) == null : ivFilter === "weak" ? ivBest(q.id) != null && ivBest(q.id) < 6 : ivBest(q.id) >= 8)));
+  const row = (q) => { const b = ivBest(q.id), n = (S.iv.answers[q.id] || []).length;
+    return `<li><span class="txt"><a href="#interview/${esc(q.id)}" class="ev-title">${esc(q.q)}</a><br>
+      <span class="meta">${esc(C.find(c => c.id === q.cat)?.label || "")}${n ? ` · ${n} attempt${n > 1 ? "s" : ""}` : ""}${S.iv.drafts[q.id] ? " · draft saved" : ""}</span></span>
+      ${b != null ? `<span class="iv-score ${ivScoreClass(b)}">${b}/10</span>` : `<span class="meta">not done</span>`}
+      <a class="btn small" href="#interview/${esc(q.id)}">${n ? "Retry" : "Answer"}</a></li>`; };
+  $("#iv-body").innerHTML = `
+    <div class="iv-stats">
+      <div class="panel"><b>${answered.length}/${Q.length}</b><span class="muted">answered</span></div>
+      <div class="panel"><b>${avg}</b><span class="muted">average best score</span></div>
+      <div class="panel"><b>${strong}</b><span class="muted">strong (8+)</span></div>
+      <div class="panel iv-go"><button class="btn primary" data-ivact="random">🎲 Random question</button><span class="muted">New ones first, then your weakest</span></div>
+    </div>
+    <div class="toolbar"><div class="chips" style="margin:0">${[["all", "All"], ...C.map(c => [c.id, c.label])].map(([id, l]) =>
+      `<button class="chip ${ivCat === id ? "active" : ""}" data-ivcat="${id}">${esc(l)}<span class="n">${count(id)}</span></button>`).join("")}</div></div>
+    <div class="toolbar"><div class="chips" style="margin:0">${[["all", "All"], ["todo", "Not answered"], ["weak", "Below 6"], ["strong", "Strong"]].map(([id, l]) =>
+      `<button class="chip ${ivFilter === id ? "active" : ""}" data-ivf="${id}">${l}</button>`).join("")}</div></div>
+    <div class="panel"><ul class="list">${shown.map(row).join("") || `<li class="muted" style="justify-content:center;padding:24px">Nothing here.</li>`}</ul></div>
+    <p class="muted" style="font-size:.85em">Scores come from a checklist in your browser (key points, STAR or step-by-step structure, length, concrete details). Use them to find what's missing, then practise saying it out loud.</p>`;
+}
+
+function ivRenderQuestion(q) {
+  const C = window.INTERVIEW_CATS, hist = S.iv.answers[q.id] || [];
+  const draft = S.iv.drafts[q.id] ?? "";
+  const r = ivResult && ivResult.id === q.id ? ivResult.r : null;
+  const idx = window.INTERVIEW_QUESTIONS.indexOf(q);
+  $("#iv-body").innerHTML = `
+    <div class="row" style="justify-content:space-between;margin-bottom:12px">
+      <a class="btn ghost small" href="#interview">← All questions</a>
+      <span class="muted">${idx + 1} of ${window.INTERVIEW_QUESTIONS.length} · ${esc(C.find(c => c.id === q.cat)?.label || "")} · ${q.type === "behavioral" ? "answer with STAR" : q.type === "technical" ? "answer in steps" : "short and specific"}</span>
+    </div>
+    <div class="panel iv-q">
+      <h2 class="display">${esc(q.q)}</h2>
+      <p class="muted" style="margin:8px 0 0"><b>What they're checking:</b> ${esc(q.why)}</p>
+    </div>
+    <div class="panel">
+      <label class="field" style="margin:0"><span>Your answer (English or French)</span>
+        <textarea id="iv-text" class="iv-text" placeholder="Write it the way you'd say it out loud…">${esc(draft)}</textarea></label>
+      <div class="muted mono" id="iv-meta" style="font-size:.8em;margin-top:6px">0 words</div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn primary" data-ivact="eval">Evaluate & save</button>
+        <button class="btn" data-ivact="tip">${r ? "Tip" : "Show tip"}</button>
+        <span style="flex:1"></span>
+        <button class="btn ghost small" data-ivact="next">Next question →</button>
+      </div>
+      <div id="iv-tip" class="notice" style="margin-top:12px" ${r ? "" : "hidden"}><b>How to build it:</b> ${esc(q.tip)}</div>
+    </div>
+    ${r ? `<div class="panel iv-result">
+      <div class="row" style="align-items:center;gap:16px"><span class="iv-big ${ivScoreClass(r.score)}">${r.score}<small>/10</small></span>
+        <div><b>${r.verdict}</b><br><span class="muted">${r.words} words · key points ${r.covered.filter(Boolean).length}/${q.points.length}</span></div></div>
+      <h3 style="margin-top:16px">Key points</h3>
+      <ul class="iv-check">${q.points.map((p, i) => `<li class="${r.covered[i] ? "yes" : "no"}">${r.covered[i] ? "✓" : "✗"} ${esc(p.label)}</li>`).join("")}</ul>
+      <h3 style="margin-top:16px">Feedback</h3>
+      <ul class="iv-check">${r.fb.map(f => `<li class="${f.kind === "good" ? "yes" : "no"}">${f.kind === "good" ? "✓" : "→"} ${esc(f.msg)}</li>`).join("")}</ul>
+    </div>` : ""}
+    ${hist.length ? `<div class="panel"><h3>Your saved answers</h3><ul class="list">${hist.map((h, i) => `<li style="align-items:flex-start">
+      <span class="iv-score ${ivScoreClass(h.score)}">${h.score}/10</span>
+      <span class="txt"><span class="meta">${new Date(h.at).toLocaleString(navigator.language || "en-CA", { dateStyle: "medium", timeStyle: "short" })}</span>
+        <details><summary class="muted" style="cursor:pointer">${esc(h.text.slice(0, 90))}${h.text.length > 90 ? "…" : ""}</summary><p class="iv-saved">${esc(h.text)}</p></details></span>
+      <button class="btn ghost small" data-ivact="load" data-i="${i}" title="Put this answer back in the box">Edit</button>
+      <button class="btn ghost small" data-ivact="del" data-i="${i}" aria-label="Delete">✕</button></li>`).join("")}</ul></div>` : ""}`;
+  const ta = $("#iv-text"), meta = $("#iv-meta");
+  const upd = () => { const w = (ta.value.trim().match(/\S+/g) || []).length;
+    const sec = ivStart ? Math.floor((Date.now() - ivStart) / 1000) : 0;
+    meta.textContent = `${w} words · ~${Math.max(1, Math.round(w / 140 * 60))}s spoken · writing ${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`; };
+  ivStart = 0; upd();
+  ta.addEventListener("input", () => { if (!ivStart) { ivStart = Date.now(); ivTimer = setInterval(upd, 1000); } upd(); S.iv.drafts[q.id] = ta.value; saveIv(); });
+}
+
+$("#iv-body").addEventListener("click", e => {
+  const cat = e.target.closest("[data-ivcat]"); if (cat) { ivCat = cat.dataset.ivcat; return ivRenderList(); }
+  const f = e.target.closest("[data-ivf]"); if (f) { ivFilter = f.dataset.ivf; return ivRenderList(); }
+  const b = e.target.closest("[data-ivact]"); if (!b) return;
+  const act = b.dataset.ivact, q = ivQid && window.INTERVIEW_QUESTIONS.find(x => x.id === ivQid);
+  if (act === "random" || act === "next") { ivResult = null; const n = ivPickNext(q?.id); if (n) location.hash = "interview/" + n.id; return; }
+  if (!q) return;
+  if (act === "tip") { const t = $("#iv-tip"); t.hidden = !t.hidden; return; }
+  if (act === "eval") {
+    const text = $("#iv-text").value.trim();
+    if (text.length < 10) { toast("Write your answer first."); return; }
+    const r = ivEvaluate(q, text);
+    S.iv.answers[q.id] = [{ text, at: new Date().toISOString(), score: r.score }, ...(S.iv.answers[q.id] || [])].slice(0, 10);
+    S.iv.drafts[q.id] = text; saveIv();
+    ivResult = { id: q.id, r }; ivRenderQuestion(q);
+    $(".iv-result")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  const i = +b.dataset.i, h = (S.iv.answers[q.id] || [])[i]; if (!h) return;
+  if (act === "load") { S.iv.drafts[q.id] = h.text; saveIv(); ivRenderQuestion(q); $("#iv-text").focus(); return; }
+  if (act === "del") { if (!confirm("Delete this saved answer?")) return; S.iv.answers[q.id].splice(i, 1); saveIv(); ivRenderQuestion(q); }
 });
 
 /* ================= TODOS (everyone) ================= */
