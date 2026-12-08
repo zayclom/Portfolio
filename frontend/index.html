@@ -29,6 +29,7 @@
         <button class="nav-group-btn" type="button" aria-haspopup="true" aria-expanded="false">Me<span class="nav-cur"></span> ▾</button>
         <div class="nav-menu">
           <a href="#work" data-page="work">Work</a>
+          <a href="#plan" data-page="plan" id="nav-plan" hidden>Game plan 🔒</a>
           <a href="#creative" data-page="creative">Creative</a>
           <a href="#about" data-page="about">About</a>
           <a href="#hub" data-page="hub" id="nav-hub" hidden>My hub 🔒</a>
@@ -61,6 +62,14 @@
       <div class="row" style="margin-top:16px" id="hero-links"></div>
     </div>
     <div id="projects"></div>
+  </div>
+
+  <!-- ================= GAME PLAN (owner only; the roadmap lives in my private row) ================= -->
+  <div class="page" id="page-plan">
+    <div class="hero plan-hero"><div><h1 class="display" id="plan-title">Game plan</h1>
+      <p class="muted" style="max-width:640px">Only you can see this. Every task is a node with a time limit: when the box runs out, cut scope and move on. Lines run from what a task needs to what it unlocks.</p></div>
+      <div class="plan-stats" id="plan-stats"></div></div>
+    <div id="plan-body"></div>
   </div>
 
   <!-- ================= CREATIVE (public asset library) ================= -->
@@ -233,6 +242,7 @@
 <script src="public-data.js"></script>
 <script src="assets-data.js"></script>
 <script src="app.js"></script>
+<script src="plan.js"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>

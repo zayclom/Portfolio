@@ -3,7 +3,7 @@
    the latest version; falls back to the last saved copy when offline.
    Account data (Supabase) is never cached here. */
 const CACHE = "zayc-v1";
-const SHELL = ["./", "./index.html", "./app.css", "./site.css", "./theme.css", "./app.js",
+const SHELL = ["./", "./index.html", "./app.css", "./site.css", "./theme.css", "./app.js", "./plan.js",
   "./cloud.js", "./config.js", "./public-data.js", "./assets-data.js", "./health/",
   "./icons/icon-192.png", "./manifest.webmanifest"];
 

@@ -20,12 +20,13 @@ async function loadAll() {
   S.loaded = false;
   S.todos = await Cloud.get("todos", []) || [];
   S.theme = await Cloud.get("theme", {}) || {};
-  S.catalog = null; S.hub = { notes: {}, custom: [] }; S.thumbUrls = {}; S.calendar = null; S.deadlines = null;
+  S.catalog = null; S.plan = null; S.hub = { notes: {}, custom: [] }; S.thumbUrls = {}; S.calendar = null; S.deadlines = null;
   if (Cloud.isOwner) {
     S.calendar = await Cloud.get("calendar-events", null);
     S.deadlines = await Cloud.get("npower-deadlines", null);
     S.mydl = await Cloud.get("personal-deadlines", null) || { items: [] };
     S.iv = await Cloud.get("interview-practice", null) || { answers: {}, drafts: {} };
+    S.plan = await Cloud.get("grunge-roadmap", null);
     S.catalog = await Cloud.get("hub-catalog", null);
     S.hub = await Cloud.get("hub-notes", null) || { notes: {}, custom: [] };
     S.hub.notes ||= {}; S.hub.custom ||= [];
@@ -37,10 +38,10 @@ async function loadAll() {
 }
 
 /* ================= ROUTER ================= */
-const PAGES = ["work", "creative", "about", "todo", "events", "deadlines", "interview", "health", "theme", "hub"];
+const PAGES = ["work", "plan", "creative", "about", "todo", "events", "deadlines", "interview", "health", "theme", "hub"];
 function route() {
   let [page, sub] = (location.hash.slice(1) || "work").split("/");
-  if (!PAGES.includes(page) || (["hub", "deadlines", "interview"].includes(page) && !Cloud.isOwner)) page = "work";
+  if (!PAGES.includes(page) || (["hub", "deadlines", "interview", "plan"].includes(page) && !Cloud.isOwner)) page = "work";
   if (page === "hub") activeCat = (S.catalog?.categories || []).some(c => c.id === sub) ? sub : "all";
   if (page === "creative") { creativeCat = ASSET_CATEGORIES.some(c => c.id === sub) ? sub : "all"; renderCreative(); }
   document.querySelectorAll(".page").forEach(el => el.classList.toggle("active", el.id === "page-" + page));
@@ -57,6 +58,7 @@ function route() {
   if (page === "deadlines") renderDeadlines();
   if (page === "interview") { ivQid = sub || null; renderInterview(); }
   if (page === "hub") renderHub();
+  if (page === "plan" && typeof renderPlan === "function") renderPlan();
   if (page === "health") loadHealthFrame();
 }
 addEventListener("hashchange", route);
@@ -327,6 +329,7 @@ function renderAccount() {
   $("#nav-hub").hidden = !Cloud.isOwner;
   $("#nav-deadlines").hidden = !Cloud.isOwner;
   $("#nav-interview").hidden = !Cloud.isOwner;
+  $("#nav-plan").hidden = !Cloud.isOwner;
 }
 Cloud.onStatus(s => { const d = $("#save-dot"); d.className = "dot " + (s === "saving" ? "saving" : s === "error" ? "error" : Cloud.user ? "cloud" : ""); if (s === "error") toast("A change didn't save. Check your connection."); });
 $("#account-btn").addEventListener("click", () => {

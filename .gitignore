@@ -42,3 +42,6 @@ Desktop.ini
 # Private hub data: never commit
 hub-import.json
 asset-hub-backup-*.json
+
+# Private roadmap (lives in my account row): never commit
+grunge-roadmap*.json
