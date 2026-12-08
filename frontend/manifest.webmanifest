@@ -1,0 +1,23 @@
+{
+  "name": "zayc",
+  "short_name": "zayc",
+  "description": "Moad's portfolio and productivity hub: to-dos, events, deadlines, health tracker and pantry.",
+  "id": "./",
+  "start_url": "./#todo",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#16130f",
+  "theme_color": "#16130f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Pantry", "url": "./health/#pantry", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "To-do", "url": "./#todo", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Events", "url": "./#events", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Deadlines", "url": "./#deadlines", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

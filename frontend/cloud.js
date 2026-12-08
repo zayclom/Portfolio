@@ -74,6 +74,13 @@
       const { error } = await client.auth.signInWithOtp({ email, options: { emailRedirectTo: base } });
       if (error) throw error;
     },
+    /* the same email also carries a short code: typing it signs you in right here,
+       which is what the installed phone app needs (links open in the browser, not the app) */
+    async verifyCode(email, code) {
+      if (!client) throw new Error("Accounts aren't set up on this site yet.");
+      const { error } = await client.auth.verifyOtp({ email, token: code, type: "email" });
+      if (error) throw error;
+    },
     async signOut() { if (client) { await Cloud.flushAll(); await client.auth.signOut(); } },
 
     /* copy guest data into the account the first time someone signs in */

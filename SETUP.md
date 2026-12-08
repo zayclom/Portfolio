@@ -104,6 +104,14 @@ Anyone with an account can tick **Email me a morning reminder** in their account
    Then check your inbox (and the spam folder the first time: mark it "Not spam").
 3. If nothing arrives: `select status_code, content from net._http_response order by created desc limit 3;` shows the function's answer.
 
+## 10. Phone app (Add to Home Screen)
+The site installs as an app (`manifest.webmanifest`, `sw.js`, `icons/`). On a phone the sign-in **link** opens in the browser, not in the app, so the app signs in with the **code** from the same email. For the code to show up in the email:
+1. Supabase dashboard → **Authentication** → **Emails** (Email Templates) → **Magic Link**.
+2. Add this line to the message body, under the link: `<p>Or type this code in the app: <b>{{ .Token }}</b></p>`
+3. Click **Save**.
+
+Install: iPhone → open the site in **Safari** → Share → **Add to Home Screen**. Android → open in **Chrome** → ⋮ → **Install app**. Long-press the icon (Android) for shortcuts: Pantry, To-do, Events, Deadlines.
+
 ## Good to know
 - **Free tier pause:** Supabase pauses free projects after about a week with no visits. If the site says saves fail, open the Supabase dashboard and click **Restore project**.
 - **Sign-in emails:** the built-in email sender only allows a few emails per hour. That's fine for a portfolio. For more, add your own SMTP under Authentication → Emails.

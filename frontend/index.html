@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Moad Elhoussaini · Portfolio</title>
 <meta name="description" content="Moad Elhoussaini (zayc): Computer Science Technician in Montreal. Projects, skills, and free tools: a to-do list and a health tracker.">
+<!-- installable as a phone app (Add to Home Screen) -->
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#16130f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="zayc">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono&family=Inter:wght@400;600;700&family=Special+Elite&family=Bebas+Neue&family=Caveat:wght@500;700&family=Fraunces:wght@400;700&family=Rubik:wght@400;600&display=swap">
 <link rel="stylesheet" href="theme.css">  <!-- all colors, fonts, corners, spacing -->
@@ -224,5 +233,6 @@
 <script src="public-data.js"></script>
 <script src="assets-data.js"></script>
 <script src="app.js"></script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>

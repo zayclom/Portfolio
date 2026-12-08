@@ -339,7 +339,9 @@ $("#account-btn").addEventListener("click", () => {
       <p class="muted" style="margin-top:0">Right now you're a guest: your to-dos and health log are saved in this browser only. Sign in to keep them in your account and use them on any device. What you saved as a guest moves into your account.</p>
       <form id="signin-form"><label class="field"><span>Email</span><input type="email" id="signin-email" required autocomplete="email" placeholder="you@example.com"></label>
       <button class="btn primary">Email me a sign-in link</button> <span class="muted" id="signin-status"></span></form>
-      <p class="muted" style="font-size:.8em">No password. We email you a link; click it and you're in. Your email is only used to sign you in.</p>`;
+      <form id="code-form" hidden style="margin-top:12px"><label class="field"><span>Or type the code from the email</span><input id="signin-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,8}" maxlength="8" required placeholder="123456"></label>
+      <button class="btn primary">Sign in with code</button> <span class="muted" id="code-status"></span></form>
+      <p class="muted" style="font-size:.8em">No password. We email you a link and a code: click the link, or type the code here (use the code in the phone app). Your email is only used to sign you in.</p>`;
   } else {
     b.innerHTML = `<h2 class="display" style="margin-bottom:12px">${Cloud.isOwner ? "Signed in as the owner" : "Signed in"}</h2>
       <p>${esc(u.email || "")}</p><p class="muted">Your data is saved in your account. Only you can read it.</p>
@@ -363,10 +365,17 @@ $("#account-dialog").addEventListener("change", async e => {
   $("#reminder-status").textContent = on ? `On: you'll get it around 8 AM (${tz}).` : "Off: no more reminder emails.";
 });
 $("#account-dialog").addEventListener("submit", async e => {
+  if (e.target.id === "code-form") {
+    e.preventDefault();
+    const cs = $("#code-status"); cs.textContent = "Checking…";
+    try { await Cloud.verifyCode($("#signin-email").value.trim(), $("#signin-code").value.trim()); $("#account-dialog").close(); toast("Signed in"); }
+    catch (err) { cs.textContent = "That code didn't work. Check it, or send a new email."; }
+    return;
+  }
   if (e.target.id !== "signin-form") return;
   e.preventDefault();
   const st = $("#signin-status"); st.textContent = "Sending…";
-  try { await Cloud.signIn($("#signin-email").value.trim()); st.textContent = "Check your inbox for the link."; }
+  try { await Cloud.signIn($("#signin-email").value.trim()); st.textContent = "Check your inbox."; $("#code-form").hidden = false; $("#signin-code").focus(); }
   catch (err) { st.textContent = err.message || "Couldn't send the link. Try again in a minute."; }
 });
 $("#account-dialog").addEventListener("click", async e => {
