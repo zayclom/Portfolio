@@ -16,9 +16,9 @@
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono&family=Inter:wght@400;600;700&family=Special+Elite&family=Bebas+Neue&family=Caveat:wght@500;700&family=Fraunces:wght@400;700&family=Rubik:wght@400;600&display=swap">
-<link rel="stylesheet" href="theme.css">  <!-- all colors, fonts, corners, spacing -->
-<link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="theme.css?v=20261210b">  <!-- all colors, fonts, corners, spacing -->
+<link rel="stylesheet" href="site.css?v=20261210b">
+<link rel="stylesheet" href="app.css?v=20261210b">
 </head>
 <body>
 <header>
@@ -243,12 +243,13 @@
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
-<script src="cloud.js"></script>
-<script src="public-data.js"></script>
-<script src="assets-data.js"></script>
-<script src="app.js"></script>
-<script src="plan.js"></script>
+<!-- ?v=… makes browsers fetch fresh files after each update: change it (e.g. to today's date) whenever a .js or .css file changes -->
+<script src="config.js?v=20261210b"></script>
+<script src="cloud.js?v=20261210b"></script>
+<script src="public-data.js?v=20261210b"></script>
+<script src="assets-data.js?v=20261210b"></script>
+<script src="app.js?v=20261210b"></script>
+<script src="plan.js?v=20261210b"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>
