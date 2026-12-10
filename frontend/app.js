@@ -636,6 +636,39 @@ async function renderInterview() {
   q ? ivRenderQuestion(q) : ivRenderList();
 }
 
+/* "Ma présentation": my elevator pitch (strengths, proof, target role) pinned
+   on top of the Interview tab. The text lives only in my private row
+   (S.iv.pitch), never in this file. Light formatting: "## " title,
+   "- " bullet, "> " quote, **bold**. */
+let ivPitchEdit = false;
+function ivFmt(text) {
+  const inline = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  let html = "", list = false;
+  for (const raw of String(text || "").split(/\r?\n/)) {
+    const l = raw.trim();
+    if (l.startsWith("- ")) { if (!list) { html += `<ul style="margin:4px 0 8px">`; list = true; } html += `<li>${inline(l.slice(2))}</li>`; continue; }
+    if (list) { html += "</ul>"; list = false; }
+    if (!l) continue;
+    if (l.startsWith("## ")) html += `<h3 style="margin:14px 0 4px">${inline(l.slice(3))}</h3>`;
+    else if (l.startsWith("> ")) html += `<p class="notice" style="margin:6px 0"><i>${inline(l.slice(2))}</i></p>`;
+    else html += `<p style="margin:4px 0">${inline(l)}</p>`;
+  }
+  return html + (list ? "</ul>" : "");
+}
+function ivPitchHtml() {
+  const t = S.iv.pitch || "";
+  if (ivPitchEdit || !t) return `<div class="panel"><h2 class="display" style="margin-top:0">🎤 Ma présentation</h2>
+    <p class="muted" style="margin-top:0">Your pitch for every time you introduce yourself. Private. Format: "## " title, "- " bullet, "> " quote, **bold**.</p>
+    <textarea id="iv-pitch" class="iv-text" style="min-height:320px">${esc(t)}</textarea>
+    <div class="row" style="margin-top:10px"><button class="btn primary" data-ivact="pitch-save">Save</button>
+      ${t ? `<button class="btn ghost" data-ivact="pitch-cancel">Cancel</button>` : ""}</div></div>`;
+  return `<details class="panel" open><summary style="cursor:pointer"><b class="display" style="font-size:1.3rem">🎤 Ma présentation</b>
+      <span class="muted"> · read it before every interview</span></summary>
+    <div style="margin-top:8px">${ivFmt(t)}</div>
+    <div class="row" style="margin-top:10px"><button class="btn small" data-ivact="pitch-edit">Edit</button>
+      <button class="btn ghost small" data-ivact="pitch-copy">Copy text</button></div></details>`;
+}
+
 function ivRenderList() {
   const Q = window.INTERVIEW_QUESTIONS, C = window.INTERVIEW_CATS;
   const answered = Q.filter(q => ivBest(q.id) != null), bests = answered.map(q => ivBest(q.id));
@@ -649,7 +682,7 @@ function ivRenderList() {
       <span class="meta">${esc(C.find(c => c.id === q.cat)?.label || "")}${n ? ` · ${n} attempt${n > 1 ? "s" : ""}` : ""}${S.iv.drafts[q.id] ? " · draft saved" : ""}</span></span>
       ${b != null ? `<span class="iv-score ${ivScoreClass(b)}">${b}/10</span>` : `<span class="meta">not done</span>`}
       <a class="btn small" href="#interview/${esc(q.id)}">${n ? "Retry" : "Answer"}</a></li>`; };
-  $("#iv-body").innerHTML = `
+  $("#iv-body").innerHTML = `${ivPitchHtml()}
     <div class="iv-stats">
       <div class="panel"><b>${answered.length}/${Q.length}</b><span class="muted">answered</span></div>
       <div class="panel"><b>${avg}</b><span class="muted">average best score</span></div>
@@ -718,6 +751,10 @@ $("#iv-body").addEventListener("click", e => {
   const b = e.target.closest("[data-ivact]"); if (!b) return;
   const act = b.dataset.ivact, q = ivQid && window.INTERVIEW_QUESTIONS.find(x => x.id === ivQid);
   if (act === "random" || act === "next") { ivResult = null; const n = ivPickNext(q?.id); if (n) location.hash = "interview/" + n.id; return; }
+  if (act === "pitch-edit") { ivPitchEdit = true; ivRenderList(); $("#iv-pitch")?.focus(); return; }
+  if (act === "pitch-cancel") { ivPitchEdit = false; return ivRenderList(); }
+  if (act === "pitch-save") { S.iv.pitch = $("#iv-pitch").value.trim(); saveIv(); ivPitchEdit = false; toast("Pitch saved."); return ivRenderList(); }
+  if (act === "pitch-copy") { navigator.clipboard?.writeText(S.iv.pitch || "").then(() => toast("Copied.")); return; }
   if (!q) return;
   if (act === "tip") { const t = $("#iv-tip"); t.hidden = !t.hidden; return; }
   if (act === "eval") {
