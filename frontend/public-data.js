@@ -20,6 +20,15 @@ const ABOUT = {
     "Outside of tech I skate, play guitar and draw. I'm also building Grunge, a 3D skateboarding game, on my own in Unity and Blender.",
   ],
   cv: "ResumeMoad.pdf",
+  strengths: [
+    ["Self-taught", "I taught myself Unity, Blender, Krita, video editing and live streaming. When I don't know how to do something, I learn it."],
+    ["Persistent", "My 3D game has gone through more than 150 versions. I don't drop a project halfway."],
+    ["Creative", "Drawing, 3D, animation, guitar. I have ideas and I know how to give them shape."],
+    ["Versatile", "Code, art, video, social media, web. I adapt quickly to new tools and new tasks."],
+    ["Organized", "I run a big project alone from start to finish, breaking a large goal into small steps."],
+  ],
+  proof: "I built a 3D video game on my own: the models, the animations, the code and the promotion, with more than 150 updates. It shows I'm self-taught, creative, and that I finish what I start.",
+  seeking: "An IT support / help desk role where I can help people, solve problems and keep learning. Later on, a creative or technical role in 3D or Unity.",
   email: "moadelhoussaini2@gmail.com",
   links: [["LinkedIn", "https://www.linkedin.com/in/moad-elhoussaini"], ["GitHub", "https://github.com/zayclom"]],
   skills: {
