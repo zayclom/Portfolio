@@ -285,7 +285,6 @@ function renderTuner() {
       <select id="tu-tuning" aria-label="Tuning">${Object.entries(MU_TUNINGS).map(([k, v]) => `<option value="${k}"${k === TU.tuning ? " selected" : ""}>${esc(v.name)}</option>`).join("")}</select>
       <div class="side-label">Strings: tap one to hear the target note</div>
       <div class="tu-strings">${t.notes.map((n, i) => `<button class="tu-string" data-i="${i}" data-midi="${n}"><b>${muNoteName(n)}</b><span>${t.notes.length - i}</span></button>`).join("")}</div>
-      <label class="field" style="margin-top:16px"><span>Reference pitch A4 = <b id="tu-a4-out">${TU.a4}</b> Hz</span><input type="range" id="tu-a4" min="430" max="450" step="1" value="${TU.a4}"></label>
       <details><summary>How to tune</summary><ol class="highlights" style="margin-top:8px">
         <li>Press Start and allow the microphone. A quiet room helps.</li>
         <li>Pluck one open string and let it ring. Don't touch the other strings.</li>
@@ -293,6 +292,10 @@ function renderTuner() {
         <li>Always finish by tuning <i>up</i> to the note. The string holds its pitch better that way.</li>
         <li>Green (within ±5 cents) means in tune. Check all six again; the neck shifts a little as you go.</li>
       </ol></details>
+      <details style="margin-top:8px"${TU.a4 !== 440 ? " open" : ""}><summary>Advanced options</summary>
+        <label class="field" style="margin:10px 0 4px"><span>Reference pitch: A = <b id="tu-a4-out">${TU.a4}</b> Hz</span><input type="range" id="tu-a4" min="430" max="450" step="1" value="${TU.a4}"></label>
+        <p class="muted" style="margin:0;font-size:.85em">Leave this at 440 (the normal setting). Only change it to match a piano or recording that's slightly off. <button class="btn small" id="tu-a4-reset">Reset to 440</button></p>
+      </details>
     </div>
   </div>`;
 }
@@ -448,6 +451,7 @@ function muStrum(name) {
   const page = $("#page-music"); if (!page) return;
   page.addEventListener("click", e => {
     const t = e.target;
+    if (t.closest("#tu-a4-reset")) { TU.a4 = 440; $("#tu-a4").value = 440; $("#tu-a4-out").textContent = 440; return; }
     if (t.closest("#tu-toggle")) { TU.on ? stopTuner() : startTuner(); return; }
     const str = t.closest(".tu-string"); if (str) { muPlay(+str.dataset.midi, 0, .5, TU.a4); return; }
     const sc = t.closest("[data-scale]"); if (sc) { MU.scale = sc.dataset.scale; renderMusic(); return; }
