@@ -19,7 +19,6 @@ const ABOUT = {
     "I graduated in Computer Science from Institut Teccart and I'm looking to join a team where I can contribute and keep learning. People describe me as efficient, creative and positive, with a collaborative, results-oriented approach.",
     "Outside of tech I skate, play guitar and draw. I'm also building Grunge, a 3D skateboarding game, on my own in Unity and Blender.",
   ],
-  cv: "ResumeMoad.pdf",
   strengths: [
     ["Self-taught · Autodidacte", "I taught myself Unity, Blender, Krita, video editing and live streaming. When I don't know how to do something, I learn it."],
     ["Persistent · Persévérant", "My 3D game has gone through more than 150 versions. I don't drop a project halfway."],

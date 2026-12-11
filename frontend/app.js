@@ -38,7 +38,7 @@ async function loadAll() {
 }
 
 /* ================= ROUTER ================= */
-const PAGES = ["work", "plan", "creative", "about", "todo", "events", "deadlines", "interview", "health", "theme", "hub"];
+const PAGES = ["work", "plan", "creative", "about", "todo", "events", "deadlines", "interview", "health", "music", "theme", "hub"];
 function route() {
   let [page, sub] = (location.hash.slice(1) || "work").split("/");
   if (!PAGES.includes(page) || (["hub", "deadlines", "interview", "plan"].includes(page) && !Cloud.isOwner)) page = "work";
@@ -60,6 +60,7 @@ function route() {
   if (page === "hub") renderHub();
   if (page === "plan" && typeof renderPlan === "function") renderPlan();
   if (page === "health") loadHealthFrame();
+  if (typeof renderMusic === "function") { if (page === "music") renderMusic(sub); else stopTuner(); }
 }
 addEventListener("hashchange", route);
 
@@ -81,8 +82,7 @@ function renderPublic() {
   $("#hero-name").textContent = ABOUT.name;
   $("#hero-title").textContent = ABOUT.title;
   $("#hero-tagline").textContent = ABOUT.tagline;
-  $("#hero-links").innerHTML = `<a class="btn primary" href="${esc(ABOUT.cv)}" download>Download CV</a>
-    <a class="btn" href="#creative">See my creative work →</a>
+  $("#hero-links").innerHTML = `<a class="btn primary" href="#creative">See my creative work →</a>
     <a class="btn" href="mailto:${esc(ABOUT.email)}">Email me</a>
     ${ABOUT.links.map(([l, u]) => `<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${esc(l)} ↗</a>`).join("")}`;
   $("#projects").innerHTML = PROJECT_GROUPS.map(g => {
@@ -91,8 +91,7 @@ function renderPublic() {
   }).join("");
   $("#about-bio").innerHTML = ABOUT.bio.map(p => `<p style="margin-top:0">${esc(p)}</p>`).join("");
   $("#about-facts").innerHTML = [["Location", ABOUT.location], ["Education", ABOUT.education], ["Languages", ABOUT.languages], ["Certifications", ABOUT.certifications, ABOUT.certificationsUrl], ["Interests", ABOUT.interests]]
-    .filter(([, v]) => v).map(([k, v, url]) => `<div style="margin-bottom:12px"><div class="muted" style="font-size:.8em;text-transform:uppercase;letter-spacing:1px">${k}</div><div>${esc(v)}${url ? ` <a href="${esc(url)}" target="_blank" rel="noopener">View certificate ↗</a>` : ""}</div></div>`).join("")
-    + `<a class="btn primary" href="${esc(ABOUT.cv)}" download>Download CV</a>`;
+    .filter(([, v]) => v).map(([k, v, url]) => `<div style="margin-bottom:12px"><div class="muted" style="font-size:.8em;text-transform:uppercase;letter-spacing:1px">${k}</div><div>${esc(v)}${url ? ` <a href="${esc(url)}" target="_blank" rel="noopener">View certificate ↗</a>` : ""}</div></div>`).join("");
   $("#about-strengths").innerHTML = (ABOUT.strengths || []).map(([k, v]) =>
     `<div class="panel" style="margin:0"><h3>${esc(k)}</h3><p class="muted" style="margin:0">${esc(v)}</p></div>`).join("");
   $("#about-proof").innerHTML = ABOUT.proof ? `<h3 style="margin-top:0">What I've proven</h3><p style="margin:0">${esc(ABOUT.proof)}</p>` : "";

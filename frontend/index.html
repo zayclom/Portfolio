@@ -18,7 +18,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Permanent+Marker&family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono&family=Inter:wght@400;600;700&family=Special+Elite&family=Bebas+Neue&family=Caveat:wght@500;700&family=Fraunces:wght@400;700&family=Rubik:wght@400;600&display=swap">
 <link rel="stylesheet" href="theme.css?v=20261210b">  <!-- all colors, fonts, corners, spacing -->
 <link rel="stylesheet" href="site.css?v=20261210b">
-<link rel="stylesheet" href="app.css?v=20261210b">
+<link rel="stylesheet" href="app.css?v=20261211a">
 </head>
 <body>
 <header>
@@ -43,6 +43,7 @@
           <a href="#deadlines" data-page="deadlines" id="nav-deadlines" hidden>Deadlines 🔒</a>
           <a href="#interview" data-page="interview" id="nav-interview" hidden>Interview 🔒</a>
           <a href="#health" data-page="health">Health</a>
+          <a href="#music" data-page="music">Music theory</a>
           <a href="#theme" data-page="theme">Theme</a>
         </div>
       </div>
@@ -164,6 +165,14 @@
     <iframe id="health-frame" title="Kitchen and Health Tracker" loading="lazy"></iframe>
   </div>
 
+  <!-- ================= MUSIC THEORY (tuner, scales & modes, CAGED chords; music.js) ================= -->
+  <div class="page" id="page-music">
+    <div class="hero" style="padding-bottom:16px"><h1 class="display">Music theory</h1>
+      <p class="muted">Free guitar tools: a tuner that listens through your microphone, every scale and mode with what it feels like, and chords all over the neck with the CAGED system. Press ▶ to hear anything.</p>
+      <div class="chips" id="mu-tabs" style="margin:12px 0 0"></div></div>
+    <div id="mu-body"></div>
+  </div>
+
   <!-- ================= THEME ================= -->
   <div class="page" id="page-theme">
     <div class="hero"><h1 class="display">Theme</h1>
@@ -248,8 +257,9 @@
 <script src="cloud.js?v=20261210b"></script>
 <script src="public-data.js?v=20261210c"></script>
 <script src="assets-data.js?v=20261210b"></script>
-<script src="app.js?v=20261210b"></script>
+<script src="app.js?v=20261211a"></script>
 <script src="plan.js?v=20261210b"></script>
+<script src="music.js?v=20261211a"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>

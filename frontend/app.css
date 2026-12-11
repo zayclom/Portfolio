@@ -97,3 +97,67 @@ header nav { display: flex; gap: 2px; overflow-x: auto; }
 .plan-kv dt{color:var(--color-text-muted)}.plan-kv dd{margin:0;white-space:nowrap}
 @media (max-width:1000px){.plan-wrap{grid-template-columns:minmax(0,1fr)}.plan-card{position:static}}
 @media (max-width:720px){.plan-grid{display:block}.plan-lh{display:none}.plan-tree>svg{display:none}.plan-tier{display:block}.plan-tl{margin-bottom:8px}.plan-cell+.plan-cell{margin-top:10px}.plan-lane{display:block}}
+
+/* ---- music theory page (music.js) ---- */
+#mu-tabs .chip { text-decoration: none; }
+.mu-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: calc(var(--space-unit) * 3); align-items: start; }
+.mu-side { position: sticky; top: calc(var(--space-unit) * 10); max-height: calc(100vh - var(--space-unit) * 12); overflow-y: auto; }
+.mu-side .side-label:first-child { margin-top: 0; }
+.mu-scroll { overflow-x: auto; padding-bottom: 4px; }
+.mu-fb { display: block; min-width: 760px; width: 100%; height: auto; }
+.mu-fb .fb-inlay { fill: var(--color-border); }
+.fb-fret { stroke: var(--color-border); stroke-width: 2; }
+.fb-nut { stroke: var(--color-text-muted); stroke-width: 5; }
+.fb-string { stroke: var(--color-text-muted); opacity: .7; }
+.fb-num { fill: var(--color-text-muted); font-size: 11px; text-anchor: middle; font-family: var(--font-body); }
+.fb-dot circle { stroke: var(--color-text-muted); stroke-width: 1; }
+.fb-dot text { fill: var(--color-text); font-size: 10px; font-weight: 700; text-anchor: middle; font-family: var(--font-body); }
+.fb-dot.root text { fill: var(--color-accent-text); }
+.fb-dot.root circle { stroke: var(--color-text); stroke-width: 2; }
+.mu-fb .fb-dot:not(.root) circle[fill^="#"] + text { fill: #16130f; }
+.fb-dot.dim { opacity: .18; }
+.fb-open { fill: none; stroke: var(--color-text-muted); stroke-width: 1.5; }
+.fb-open.root { stroke: var(--color-accent); stroke-width: 2.5; }
+.mu-notes { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0 6px; }
+.mu-notes div { min-width: 52px; text-align: center; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-button); padding: 6px 4px; background: var(--color-surface-2); }
+.mu-notes div.root { border-color: var(--color-accent); }
+.mu-notes b { display: block; font-size: 1.2rem; }
+.mu-notes div.root b { color: var(--color-accent); }
+.mu-notes span { font-size: .78em; color: var(--color-text-muted); }
+.mu-bright { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.mu-bright button { cursor: pointer; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-button); padding: 10px 2px; font-size: .8em; color: var(--color-text);
+  background: color-mix(in srgb, var(--color-warning) calc(var(--b) * 12%), var(--color-surface-2)); }
+.mu-bright button.active { outline: 2px solid var(--color-accent); outline-offset: 1px; font-weight: 700; }
+.mu-shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: calc(var(--space-unit) * 1.5); }
+.mu-shape { cursor: pointer; text-align: left; border: var(--border-width) solid var(--color-border); border-top: 4px solid var(--sc); border-radius: var(--radius-card);
+  background: var(--color-surface-2); padding: var(--space-unit); display: flex; flex-direction: column; gap: 6px; }
+.mu-shape:hover, .mu-shape.active { border-color: var(--sc); }
+.mu-shape.active { box-shadow: 0 0 0 2px var(--sc); }
+.mu-shape b { color: var(--sc); }
+.mu-box { width: 100%; max-width: 170px; align-self: center; }
+.mu-strum { align-self: flex-start; }
+.tu-main { text-align: center; }
+.tu-note { font-family: var(--font-display); font-size: 5rem; line-height: 1.1; color: var(--color-accent); }
+.tu-note sub { font-size: .35em; color: var(--color-text-muted); }
+.tu-meter { position: relative; height: 54px; margin: 18px 6px 4px; border-radius: var(--radius-button);
+  background: linear-gradient(90deg, var(--color-surface-2), var(--color-surface-2) 45%, color-mix(in srgb, var(--color-accent-2) 35%, var(--color-surface-2)) 45%, color-mix(in srgb, var(--color-accent-2) 35%, var(--color-surface-2)) 55%, var(--color-surface-2) 55%); }
+.tu-scale span { position: absolute; bottom: 2px; transform: translateX(-50%); font-size: .72em; color: var(--color-text-muted); }
+.tu-center { position: absolute; left: 50%; top: 0; bottom: 18px; width: 2px; background: var(--color-accent-2); }
+.tu-mark { position: absolute; left: 50%; top: 4px; width: 6px; height: 30px; margin-left: -3px; border-radius: 3px; background: var(--color-accent); transition: left .12s; }
+.tu-mark.close { background: var(--color-warning); }
+.tu-mark.ok { background: var(--color-accent-2); box-shadow: 0 0 12px var(--color-accent-2); }
+.tu-hint { min-height: 1.5em; font-weight: 600; }
+.tu-strings { display: flex; gap: 6px; flex-wrap: wrap; }
+.tu-string { cursor: pointer; flex: 1; min-width: 52px; border: var(--border-width) solid var(--color-border); border-radius: var(--radius-button); background: var(--color-surface-2); padding: 8px 4px; }
+.tu-string b { display: block; font-size: 1.1rem; }
+.tu-string span { font-size: .72em; color: var(--color-text-muted); }
+.tu-string:hover { border-color: var(--color-accent); }
+.tu-string.near { border-color: var(--color-accent-2); box-shadow: 0 0 0 2px var(--color-accent-2); }
+@media (max-width: 860px) {
+  .mu-layout { grid-template-columns: minmax(0, 1fr); }
+  .mu-side { position: static; max-height: none; }
+  .mu-side .side-list { flex-direction: row; overflow-x: auto; }
+  .mu-side .side-item { width: auto; white-space: nowrap; }
+  .mu-bright { grid-template-columns: repeat(4, 1fr); }
+  .tu-note { font-size: 4rem; }
+}
